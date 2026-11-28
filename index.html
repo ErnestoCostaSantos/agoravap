@@ -1233,7 +1233,9 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
                 <option value="todos">Todos os registros</option>
                 <option value="contatos">Somente Contatos</option>
                 <option value="cotacoes">Somente Cotações/Pedidos</option>
+                <option value="inativos" id="exp-tipo-inativos" hidden>Somente clientes inativos (Carteira)</option>
               </select>
+              <div id="exp-inativos-aviso" style="display:none;font-size:.76rem;color:var(--gray);margin-top:.35rem">Gera a lista de clientes <b>inativos da Carteira</b> (sem compra há mais de 6 meses, igual ao selo da Carteira). Escolha o Profissional abaixo; as datas e os módulos adicionais não se aplicam.</div>
             </div>
           </div>
           <div class="field" id="exp-vend-wrap" style="display:none;margin-bottom:.75rem">
@@ -1875,6 +1877,8 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
           <h3>Exportar Excel</h3>
           <p>Gera um arquivo CSV com até <b>cinco seções consolidadas</b>: Lançamentos, Campanhas, Promoções, Vendas por Promoção e Ranking de Clientes. O Líder escolhe quais módulos incluir via checkboxes antes de exportar. Abrível no Excel ou Google Sheets.</p>
           <div class="help-tip">Consulte o <b>Anexo A</b> deste manual para o passo a passo completo de exportação, abertura, formatação e impressão no Excel.</div>
+
+          <p><b>Somente clientes inativos (Carteira)</b> — disponível só para Master e Super Admin. No campo <b>Tipo</b>, escolha essa opção, selecione o <b>Profissional</b> e clique em Exportar: o arquivo traz os clientes da Carteira sem compra há mais de 6 meses (mesmo critério do selo "Inativo"), com telefone, e-mail, cidade, último contato e observações.</p>
 
           <h3>Logs do Sistema</h3>
           <p>A aba <b>Logs</b> exibe todas as ações e erros do sistema. Filtre por nível e profissional.</p>
@@ -3559,6 +3563,8 @@ onAuthStateChanged(auth, async user => {
 
     $('ff-vendedor').style.display   = (isGestor||isSuperAdm) ? 'flex'  : 'none';
     $('exp-vend-wrap').style.display = (isGestor||isSuperAdm) ? 'block' : 'none';
+    // "Somente clientes inativos": só Master e SuperAdmin (são os únicos que carregam a Carteira de todos)
+    if($('exp-tipo-inativos')) $('exp-tipo-inativos').hidden = !(isMasterRole||isSuperAdm);
     // Apagar Registros: visível para quem já via a barra de Histórico (Líder/Master/SuperAdmin),
     // mas só clicável (não inerte) para Master e SuperAdmin — Líder vê desabilitado.
     const podeApagarRegistros = isMasterRole || isSuperAdm;
@@ -5903,7 +5909,37 @@ function initExpDates(){
   $('exp-ate').value=tod();
 }
 
+$('exp-tipo').addEventListener('change', ()=>{
+  const ina = $('exp-tipo').value==='inativos';
+  if($('exp-inativos-aviso')) $('exp-inativos-aviso').style.display = ina ? 'block' : 'none';
+});
+
+// Exporta os clientes inativos da Carteira (todos ou de um profissional) em CSV
+function vapExportarCarteiraInativos(vuid){
+  if(!(cp?.role==='master' || cp?.role==='superadmin')){ toast('Apenas Master e Super Admin podem exportar a Carteira de outros vendedores.'); return; }
+  let lista = (_cartClientes||[]).filter(c=>cartStatus(c)==='inativo');
+  if(vuid) lista = lista.filter(c=>c.uid===vuid);
+  if(!lista.length){ toast('Nenhum cliente inativo encontrado para esse filtro.'); return; }
+  lista.sort((a,b)=>cartNomeVendedor(a.uid).localeCompare(cartNomeVendedor(b.uid),'pt-BR') || String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR'));
+  const esc = v => JSON.stringify(String(v==null?'':v));
+  const rows=[['Vendedor','Cliente','Responsável','Telefone','E-mail','CEP','Cidade','Bairro','Segmento','Último contato','Resultado do último contato','Última compra','Observações']];
+  lista.forEach(c=>rows.push([
+    cartNomeVendedor(c.uid), c.nome||'', c.responsavel||'', c.telefone||'', c.email||'', c.cep||'', c.cidade||'', c.bairro||'', c.segmento||'',
+    c.dataUltimoContato?fD(c.dataUltimoContato):'', c.resultadoUltimoContato||'',
+    c.dataUltimaCompra?fD(c.dataUltimaCompra):'', (c.observacoes||'').replace(/\r?\n/g,' | ')
+  ]));
+  const csv = rows.map(r=>r.map(esc).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const nomeV = vuid ? cartNomeVendedor(vuid).replace(/[^\w]+/g,'_') : 'todos';
+  const a=document.createElement('a');
+  a.href=url; a.download=`AgoraVAP_Carteira_Inativos_${nomeV}_${tod()}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  toast(`${lista.length} cliente(s) inativo(s) exportado(s).`);
+}
+
 $('btn-exportar').onclick = async () => {
+  if($('exp-tipo').value==='inativos'){ vapExportarCarteiraInativos($('exp-vendedor')?.value||''); return; }
   const de=$('exp-de').value, ate=$('exp-ate').value;
   if(!(await vapGarantirRegistros(de || '1900-01-01'))) return; // período antigo: carrega antes de exportar
   const tipo=$('exp-tipo').value;
