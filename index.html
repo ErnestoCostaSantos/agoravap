@@ -920,6 +920,7 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
                 <option value="Fez Cotação">Fez Cotação</option>
                 <option value="Vendeu">Vendeu</option>
                 <option value="Cadastro">Cadastro</option>
+                <option value="Cliente estocado">Cliente estocado</option>
                 <option value="Sem interesse">Sem interesse</option>
                 <option value="Não atendeu">Não atendeu</option>
                 <option value="Ctto Inválido">Ctto Inválido</option>
@@ -983,9 +984,10 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
               <option value="Vendeu">Vendeu</option>
               <option value="Ctto Inválido">Ctto Inválido</option>
               <option value="Cadastro">Cadastro</option>
+              <option value="Cliente estocado">Cliente estocado</option>
               <option value="Promo via Whats">Promo via Whats</option>
-          <option value="Promo via E-mail">Promo via E-mail</option>
-          <option value="Atualizado">Atualizado</option>
+              <option value="Promo via E-mail">Promo via E-mail</option>
+              <option value="Atualizado">Atualizado</option>
             </select>
           </div>
           <div class="field" id="ff-prosp-vendedor" style="display:none">
@@ -1762,6 +1764,7 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
           <ul>
             <li><b>Data e hora em cada linha</b> — Cada lançamento da lista do CRM (e do histórico de um cliente) mostra "📅 Lançado em dd/mm/aaaa hh:mm", no horário de Brasília. É o momento em que o lançamento foi criado; editar o lançamento depois não muda essa data</li>
             <li><b>Campos do lançamento</b> — Empresa, Responsável, Tipo (Acompanhamento, Prospecção ou Atualizar/Reativar — seleção única), Segmento (6 opções), Telefone, Local na Área de Saturação, Resultado (Agendado, Sem interesse, Não atendeu, <b>Não visitou</b> (o vendedor não conseguiu visitar o cliente), Fez Cotação, Vendeu, Ctto Inválido, Cadastro, Promo via Whats, Promo via E-mail ou Atualizado) e Próximo Contato. O resultado <b>Atualizado</b> é provisório: serve para registrar que o cliente foi conferido e atualizado a partir da lista impressa da carteira. Ao escolhê-lo, o Tipo muda sozinho para Atualizar/Reativar; ele aparece no card da Carteira e nos filtros, mas <b>não entra no gráfico</b>, não muda Ativo/Inativo e não encerra pendência. O resultado <b>Promo via Whats</b> é preenchido automaticamente quando o vendedor usa o botão WhatsApp da Carteira ou da lista do CRM (💬), e o <b>Promo via E-mail</b> quando usa o botão ✉️ — o botão 💬 do CRM também abre a janela "Enviar promoção" quando há promoção ativa — e também pode ser escolhido manualmente. Ao escolher <b>Promo via E-mail</b> em um <b>lançamento novo</b> (aberto pela Carteira, pelo CRM ou digitando o cliente), aparece o campo <b>E-mail do cliente</b> (já preenchido quando o cliente é da Carteira e tem e-mail; se for cliente avulso, digite) e, ao salvar, abre a janela "Enviar promoção": o lançamento só é registrado quando você toca em "Abrir e-mail" (se fechar a janela, nada é registrado). <b>Prospecto que ainda não está na Carteira:</b> digite o nome da empresa e o e-mail e envie normalmente — o lançamento fica <b>avulso no CRM</b> e <b>nada é cadastrado na Carteira</b>. Cadastrar na Carteira é opcional, por decisão do vendedor, caso o prospecto demonstre interesse. O e-mail digitado vale só para aquele envio e não fica guardado: ao cadastrar o cliente, digite-o de novo. Os envios avulsos anteriores não se ligam sozinhos ao cliente cadastrado depois; a partir do cadastro, digite o nome exatamente como está na Carteira para os próximos lançamentos entrarem no histórico dele. Nesses lançamentos, o campo Local mostra "Promoção: [nome]"; o Master pode filtrar por esse resultado (e ver a contagem por vendedor nos gráficos) para acompanhar quem envia promoções pelo app</li>
+            <li><b>Resultado "Cliente estocado"</b> — Novo Resultado do CRM e da Carteira: o cliente está estocado. Aparece na lista do Novo Lançamento e nos filtros de Resultado, com a cor índigo. Também existe na lista de Resultado do módulo Óleos (Royal).</li>
             <li><b>Vínculo automático com a Carteira</b> — Se o texto digitado em Empresa bater com um cliente já cadastrado, o lançamento vincula automaticamente: aparece o aviso "🔗 Vinculado à Carteira de Clientes", e Responsável/Telefone/Segmento são preenchidos a partir do cadastro do cliente. Esse lançamento passa a contar no histórico do cliente (veja 2.7). Para registrar como lançamento avulso, fora da Carteira (por exemplo uma prospecção de empresa nova), clique em "Desvincular" no próprio aviso. Quando o Resultado é "Vendeu" e há vínculo, a Data da Última Compra do cliente é atualizada automaticamente</li>
             <li><b>Próximo Contato</b> — Pode ser digitado ou escolhido num calendário; é a data usada pelo lembrete de pendências (veja abaixo)</li>
             <li><b>Totais e filtros</b> — Contadores "Hoje" e "Este Mês" no topo (ambos respeitam os mesmos filtros de Vendedor e Resultado aplicados na tela, para os números ficarem sempre consistentes entre si); filtros por Mês, Resultado e (Líder/Master/SuperAdmin) por Vendedor</li>
@@ -2144,7 +2147,7 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
             <li><b>Cargo do contato</b> — Proprietário · Gerente · Comprador · Mecânico · Atendente. Logo abaixo fica o <b>Contato</b> — nome de quem atendeu.</li>
             <li><b>Via</b> e <b>Bairro</b> — digite ou fale. A Via mostra <b>sugestões</b> das avenidas da planilha enquanto você escreve; toque numa sugestão para preencher.</li>
             <li><b>Potencial (L por mês)</b> — quanto o comércio pode comprar por mês.</li>
-            <li><b>Resultado</b> (obrigatório, um por visita) — Cotação · Cadastro · Pedido · Retornar · Reclamação · Desinteresse · Promoção · Sem crédito. Em <b>Pedido</b> aparece o campo <b>Litros vendidos</b>, obrigatório e maior que zero. Em <b>Retornar</b> (por exemplo, o responsável não estava), a data de <b>Retorno</b> é obrigatória.</li>
+            <li><b>Resultado</b> (obrigatório, um por visita) — Cotação · Cadastro · Pedido · Retornar · Reclamação · Desinteresse · Promoção · Sem crédito · Cliente estocado. Em <b>Pedido</b> aparece o campo <b>Litros vendidos</b>, obrigatório e maior que zero. Em <b>Retornar</b> (por exemplo, o responsável não estava), a data de <b>Retorno</b> é obrigatória.</li>
             <li><b>Retorno</b> — data combinada para voltar; alimenta a lista “Retornos de hoje”.</li>
             <li><b>Promoção</b> (opcional) — lista as promoções da empresa em vigor, mais <i>Nenhuma</i> e <i>Outras</i>.</li>
             <li><b>Observações</b> — texto livre. Toque em <b>Salvar visita</b> para gravar.</li>
@@ -2630,6 +2633,7 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
           <option value="Vendeu">Vendeu</option>
           <option value="Ctto Inválido">Ctto Inválido</option>
           <option value="Cadastro">Cadastro</option>
+          <option value="Cliente estocado">Cliente estocado</option>
           <option value="Promo via Whats">Promo via Whats</option>
           <option value="Promo via E-mail">Promo via E-mail</option>
           <option value="Atualizado">Atualizado</option>
@@ -8546,13 +8550,13 @@ function _selSeg(id, v){
   if(v && !Array.from(sel.options).some(o=>o.value===v)){ const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); }
   sel.value = v || '';
 }
-const PROSP_RESULTADOS = ['Agendado','Sem interesse','Não atendeu','Não visitou','Fez Cotação','Vendeu','Ctto Inválido','Cadastro','Promo via Whats','Promo via E-mail','Transferido'];
+const PROSP_RESULTADOS = ['Agendado','Sem interesse','Não atendeu','Não visitou','Fez Cotação','Vendeu','Ctto Inválido','Cadastro','Cliente estocado','Promo via Whats','Promo via E-mail','Transferido'];
 // O que o vendedor pode escolher ao lançar ("Transferido" só nasce da transferência da SDR)
 // "Atualizado" = resultado provisório (atualização da carteira por lista impressa): fica só aqui, de propósito FORA de PROSP_RESULTADOS, para não entrar no gráfico
-const PROSP_RESULTADOS_VENDEDOR = ['Agendado','Sem interesse','Não atendeu','Não visitou','Fez Cotação','Vendeu','Ctto Inválido','Cadastro','Promo via Whats','Promo via E-mail','Atualizado'];
+const PROSP_RESULTADOS_VENDEDOR = ['Agendado','Sem interesse','Não atendeu','Não visitou','Fez Cotação','Vendeu','Ctto Inválido','Cadastro','Cliente estocado','Promo via Whats','Promo via E-mail','Atualizado'];
 // O que a SDR pode escolher (ordem do fluxo: segue, qualifica/transfere, ou encerra)
 const PROSP_RESULTADOS_SDR = ['Agendado','Não atendeu','Aguardando','Transferido','Não qualificado','Sem interesse','Sem potencial','Ctto Inválido'];
-const PROSP_CORES = {'Agendado':'#3B82F6','Sem interesse':'#9CA3AF','Não atendeu':'#F59E0B','Não visitou':'#F97316','Fez Cotação':'#8B5CF6','Vendeu':'#22C55E','Ctto Inválido':'#EF4444','Cadastro':'#0D9488','Promo via Whats':'#EC4899','Promo via E-mail':'#6366F1','Transferido':'#38BDF8','Atualizado':'#92400E','Não qualificado':'#64748B','Sem potencial':'#6B7280','Aguardando':'#A16207'};
+const PROSP_CORES = {'Cliente estocado':'#6366F1','Agendado':'#3B82F6','Sem interesse':'#9CA3AF','Não atendeu':'#F59E0B','Não visitou':'#F97316','Fez Cotação':'#8B5CF6','Vendeu':'#22C55E','Ctto Inválido':'#EF4444','Cadastro':'#0D9488','Promo via Whats':'#EC4899','Promo via E-mail':'#6366F1','Transferido':'#38BDF8','Atualizado':'#92400E','Não qualificado':'#64748B','Sem potencial':'#6B7280','Aguardando':'#A16207'};
 const PROSP_TIPOS = ['Acompanhamento','Prospecção','Atualizar/Reativar'];
 // Resultados que "encerram" um lançamento — deixam de contar como pendência mesmo com Próximo Contato vencido
 const PROSP_RESULTADOS_FINAIS = ['Vendeu','Sem interesse','Ctto Inválido','Transferido','Não qualificado','Sem potencial'];
@@ -8700,7 +8704,7 @@ function _sdrNovoLeadId(){ return 'L' + Date.now().toString(36) + Math.random().
 // ══════════════════════════════════════════════════════════
 const OLEOS_SEGMENTOS  = ['Posto de troca','Revenda','Centro automotivo','Mecânica','Posto de gasolina','Transportadora','Pit stop / similar','Moto','Outro comércio'];
 const OLEOS_CARGOS     = ['Proprietário','Gerente','Comprador','Mecânico','Atendente'];
-const OLEOS_RESULTADOS = ['Cotação','Cadastro','Pedido','Retornar','Reclamação','Desinteresse','Promoção','Sem crédito'];
+const OLEOS_RESULTADOS = ['Cotação','Cadastro','Pedido','Retornar','Reclamação','Desinteresse','Promoção','Sem crédito','Cliente estocado'];
 const OLEOS_RAIO_DUP_M = 100;   // aviso de comércio já cadastrado por perto
 
 // ── Vias: sugestões e artérias da planilha "Artérias e vias 400 m" (estimativas Econodata/CNAE; N = subtotal + adjacências) ──
@@ -8984,7 +8988,7 @@ const OLEOS_SUBNOME = { 1:'Subzona 1 Nordeste', 2:'Subzona 2 Centro-Norte', 3:'S
 const OLEOS_PRECISAO_PADRAO = 100;   // GPS com precisão pior que isso (em metros) não conta para a cobertura
 // O Master/SuperAdmin pode ajustar no documento da empresa (campo companies.oleosPrecisaoMax, em metros); sem o campo vale 100 m
 const _oPrecMax = () => Number(_company && _company.oleosPrecisaoMax) > 0 ? Number(_company.oleosPrecisaoMax) : OLEOS_PRECISAO_PADRAO;
-const OLEOS_COR = { 'Pedido':'#15803D', 'Cadastro':'#1D4ED8', 'Cotação':'#B45309', 'Promoção':'#0E7490', 'Desinteresse':'#4B5563', 'Sem crédito':'#7C3AED', 'Reclamação':'#B91C1C', 'Retornar':'#BE185D' };
+const OLEOS_COR = { 'Pedido':'#15803D', 'Cadastro':'#1D4ED8', 'Cotação':'#B45309', 'Promoção':'#0E7490', 'Desinteresse':'#4B5563', 'Sem crédito':'#7C3AED', 'Reclamação':'#B91C1C', 'Retornar':'#BE185D', 'Cliente estocado':'#6366F1' };
 const _oCel = new Map();
 OLEOS_GEO.cells.split(';').forEach(t => { const a = t.split(',').map(Number); _oCel.set(a[0]+':'+a[1], a[2]); });
 const _oCelDe  = (lat,lng) => Math.floor((lng-OLEOS_GEO.lng0)/OLEOS_GEO.dlng)+':'+Math.floor((OLEOS_GEO.lat0-lat)/OLEOS_GEO.dlat);
@@ -9188,7 +9192,7 @@ function _oMasterRender(){
     : (window._vapIsOleos ? '' : `<div style="margin-bottom:10px"><button type="button" class="btn-sec" id="om-editar-excl">Editar áreas excluídas</button></div>`);
   const leg = (bg,t,b) => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px"><span style="width:14px;height:14px;border-radius:3px;background:${bg};border:1px solid ${b}"></span>${t}</span>`;
   const legenda = leg('#CDEBD6','Coberto','#4FA56B')+leg('#fff','Sem visita','#CBBDB8')+leg('repeating-linear-gradient(45deg,#ECEAE8 0 3px,#B9B3AF 3px 5px)','Excluído pelo Master','#A8A19C');
-  const legPins = ['Pedido','Cadastro','Cotação','Retornar','Promoção','Desinteresse','Sem crédito','Reclamação'].map(r=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px"><span style="width:12px;height:12px;border-radius:50%;background:${OLEOS_COR[r]}"></span>${r}</span>`).join('');
+  const legPins = ['Pedido','Cadastro','Cotação','Retornar','Promoção','Desinteresse','Sem crédito','Reclamação','Cliente estocado'].map(r=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px"><span style="width:12px;height:12px;border-radius:50%;background:${OLEOS_COR[r]}"></span>${r}</span>`).join('');
   const avisos = [semGps?`${semGps} visita(s) sem GPS`:'', foraArea?`${foraArea} fora da área mapeada`:'', impreciso?`${impreciso} com precisão pior que ${_oPrecMax()} m`:''].filter(Boolean);
   const avisoHtml = avisos.length ? `<div class="sec-sub" style="margin-top:8px">Não contam na cobertura: ${avisos.join(' · ')}.</div>` : '';
 
