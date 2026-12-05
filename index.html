@@ -9607,11 +9607,12 @@ function _pdRender(){
   if(!lista.length){
     h += '<div class="empty">'+(_pd.pedidos.length ? 'Nenhum pedido neste filtro.' : (_pdSouVendedor() ? 'Você ainda não enviou pedidos. Toque em “+ Novo pedido” ou no 🛒 do cliente na Carteira.' : 'Nenhum pedido recebido ainda.'))+'</div>';
   } else {
-    h += '<div style="overflow-x:auto"><table class="adm-table"><thead><tr><th>Nº</th><th>Data</th><th>Cliente</th>'
+    h += '<div style="overflow-x:auto"><table class="adm-table"><thead><tr><th>Nº</th><th>Data</th><th>Cód.</th><th>Cliente</th>'
       + (master?'<th>Vendedor</th>':'') + '<th style="text-align:right">Total</th><th>Status</th><th></th></tr></thead><tbody>'
       + lista.map(p=>{
           const si = _pdStatusInfo[p.status] || _pdStatusInfo.enviado;
           return '<tr><td><b>'+_pdEsc(p.numero)+'</b></td><td>'+_pdData(p.data||p.criadoEm)+'</td>'
+            + '<td style="white-space:nowrap">'+_pdEsc(_pdCodCli(p))+'</td>'
             + '<td>'+_pdEsc(p.cliente?.nome||'')+'</td>'
             + (master?'<td style="font-size:.78rem">'+_pdEsc(p.vendedorNome||'')+'</td>':'')
             + '<td style="text-align:right;white-space:nowrap">'+_pdBRL(p.total)+'</td>'
@@ -9628,6 +9629,12 @@ function _pdRender(){
   el.querySelectorAll('.pd-ver').forEach(b => b.onclick = () => vapPedidoVer(b.dataset.id));
 }
 
+// Código do cliente no ERP: o gravado no pedido; se não houver (pedido antigo), o da Carteira de hoje
+function _pdCodCli(p){
+  if(p?.cliente?.codigo) return p.cliente.codigo;
+  const c = (typeof _cartClientes!=='undefined' ? _cartClientes : []).find(x=>x.id===p?.clienteId);
+  return (c && c.codigo) || '';
+}
 // ── Novo pedido (vendedor) ──
 function _pdLinhas(){
   const t = _pd.tabela; if(!t) return [];
@@ -9729,7 +9736,7 @@ async function _pdEnviar(){
 function _pdTextoCopia(p){
   const c = p.cliente||{};
   const l = ['PEDIDO '+p.numero+' — '+_pdData(p.data||p.criadoEm), 'Vendedor: '+(p.vendedorNome||''),
-    'Cliente: '+(c.nome||'')+(c.codigo?' (Cód. '+c.codigo+')':'')+(c.responsavel?' ('+c.responsavel+')':''),
+    'Cliente: '+(c.nome||'')+(_pdCodCli(p)?' (Cód. '+_pdCodCli(p)+')':'')+(c.responsavel?' ('+c.responsavel+')':''),
     'Telefone: '+(c.telefone||'—')+(c.email?' | E-mail: '+c.email:''),
     'Segmento: '+(c.segmento||'—')+' | '+[c.cidade,c.bairro].filter(Boolean).join(' / '), '', 'ITENS'];
   (p.itens||[]).forEach(i=>l.push(i.cod+' | '+i.nome+' | '+_pdTipoEmb(i.emb)+' | qtd '+i.qtd+' | '+_pdBRL(i.precoUnit)+' | '+_pdBRL(i.total)));
@@ -9750,7 +9757,7 @@ function _pdCsv(p){
   const q = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const n2 = v => (Number(v)||0).toFixed(2).replace('.',',');
   const linhas = [['Pedido','Data','Vendedor','Cód. cliente','Cliente','Telefone','Código','Produto','Gama','Embalagem','Qtd','Preço emb.','Total linha'].map(q).join(';')];
-  (p.itens||[]).forEach(i=>linhas.push([p.numero,_pdData(p.data||p.criadoEm),p.vendedorNome,c.codigo||'',c.nome,c.telefone,i.cod,i.nome,i.gama,i.emb,i.qtd,n2(i.precoUnit),n2(i.total)].map(q).join(';')));
+  (p.itens||[]).forEach(i=>linhas.push([p.numero,_pdData(p.data||p.criadoEm),p.vendedorNome,_pdCodCli(p)||'',c.nome,c.telefone,i.cod,i.nome,i.gama,i.emb,i.qtd,n2(i.precoUnit),n2(i.total)].map(q).join(';')));
   linhas.push(['','','','','','','','','','','','Total',n2(p.total)].map(q).join(';'));
   const blob = new Blob(['\ufeff'+linhas.join('\r\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pedido_'+p.numero+'.csv';
@@ -9766,7 +9773,7 @@ function _pdImprimir(p){
     + 'table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left}th{background:#f1f1f1}'
     + '.r{text-align:right}.tot{font-size:14px;font-weight:bold;text-align:right;margin-top:10px}</style></head><body>'
     + '<h1>Pedido de vendas '+_pdEsc(p.numero)+'</h1><div class="sub">'+emp+' · '+_pdData(p.data||p.criadoEm)+' · Vendedor: '+_pdEsc(p.vendedorNome||'')+'</div>'
-    + '<div class="box"><b>'+_pdEsc(c.nome||'')+'</b>'+(c.codigo?' · Cód. cliente: <b>'+_pdEsc(c.codigo)+'</b>':'')+(c.responsavel?' — '+_pdEsc(c.responsavel):'')+'<br>Telefone: '+_pdEsc(c.telefone||'—')
+    + '<div class="box"><b>'+_pdEsc(c.nome||'')+'</b>'+(_pdCodCli(p)?' · Cód. cliente: <b>'+_pdEsc(_pdCodCli(p))+'</b>':'')+(c.responsavel?' — '+_pdEsc(c.responsavel):'')+'<br>Telefone: '+_pdEsc(c.telefone||'—')
     + (c.email?' · E-mail: '+_pdEsc(c.email):'')+'<br>Segmento: '+_pdEsc(c.segmento||'—')+' · '+_pdEsc([c.cidade,c.bairro].filter(Boolean).join(' / '))+'</div>'
     + '<table><thead><tr><th>Código</th><th>Produto</th><th>Embalagem</th><th class="r">Qtd</th><th class="r">Preço</th><th class="r">Total</th></tr></thead><tbody>'
     + (p.itens||[]).map(i=>'<tr><td>'+_pdEsc(i.cod)+'</td><td>'+_pdEsc(i.nome)+'</td><td>'+_pdEsc(_pdTipoEmb(i.emb))+'</td><td class="r">'+i.qtd+'</td><td class="r">'+_pdBRL(i.precoUnit)+'</td><td class="r">'+_pdBRL(i.total)+'</td></tr>').join('')
@@ -9788,7 +9795,7 @@ function vapPedidoVer(id){
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:.5rem"><span class="badge '+si.cls+'">'+si.txt+'</span>'
     + (p.erpNumero?'<span style="font-size:.8rem">Nº no ERP: <b>'+_pdEsc(p.erpNumero)+'</b></span>':'')
     + '<span style="font-size:.78rem;color:var(--gray)">'+_pdData(p.data||p.criadoEm)+' · Vendedor: '+_pdEsc(p.vendedorNome||'')+'</span></div>'
-    + '<div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.82rem;line-height:1.6;margin-bottom:.6rem"><b>'+_pdEsc(c.nome||'')+'</b>'+(c.codigo?' · Cód. cliente: <b>'+_pdEsc(c.codigo)+'</b>':'')
+    + '<div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.82rem;line-height:1.6;margin-bottom:.6rem"><b>'+_pdEsc(c.nome||'')+'</b>'+(_pdCodCli(p)?' · Cód. cliente: <b>'+_pdEsc(_pdCodCli(p))+'</b>':'')
     + (c.responsavel?' — '+_pdEsc(c.responsavel):'')+'<br>Telefone: '+_pdEsc(c.telefone||'—')+(c.email?' · '+_pdEsc(c.email):'')
     + '<br>'+_pdEsc(c.segmento||'—')+' · '+_pdEsc([c.cidade,c.bairro].filter(Boolean).join(' / '))+'</div>'
     + '<div style="overflow-x:auto"><table class="adm-table"><thead><tr><th>Código</th><th>Produto</th><th>Emb.</th><th style="text-align:right">Qtd</th><th style="text-align:right">Preço</th><th style="text-align:right">Total</th></tr></thead><tbody>'
