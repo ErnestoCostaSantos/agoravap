@@ -1750,7 +1750,7 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
                 <li><b>Planilha/CSV</b> — Envie um arquivo .csv com colunas de Nome e Telefone (aceita variações como WhatsApp, Celular, Fone). Colunas opcionais: <b>Email</b> e <b>CEP</b> (o CEP com 7 dígitos, sem o zero da frente, é corrigido sozinho). Cliente já cadastrado que estiver sem e-mail ou CEP recebe esses dados ao importar de novo o mesmo arquivo; o que já estava preenchido não é alterado</li>
                 <li><b>Arquivo VCF</b> — Envie um arquivo .vcf exportado de qualquer agenda de contatos (Google, iPhone, Outlook etc.)</li>
               </ul>
-              Em qualquer uma das três formas, o sistema mostra uma prévia com os contatos encontrados antes de importar — todos vêm marcados por padrão, e dá pra desmarcar individualmente. Só o <b>Nome</b> é obrigatório: contatos sem telefone, com telefone fixo, ou com um número em formato não reconhecido também são importados normalmente (o telefone entra do jeito que veio, para edição posterior). Contatos com o mesmo telefone já cadastrado na Carteira são ignorados automaticamente (a tela mostra quantos). <b>Master e Super Admin</b> veem ainda dois campos extras: "Importar para o vendedor" (escolhe para quem os contatos serão vinculados, em vez de sempre o próprio usuário logado) e "Observação" (opcional, aplica o mesmo texto às Observações de todos os clientes daquele lote — útil para marcar a origem, ex: "Migrado do ERP antigo")
+              Em qualquer uma das três formas, o sistema mostra uma prévia com os contatos encontrados antes de importar — todos vêm marcados por padrão, e dá pra desmarcar individualmente. Só o <b>Nome</b> é obrigatório: contatos sem telefone, com telefone fixo, ou com um número em formato não reconhecido também são importados normalmente (o telefone entra do jeito que veio, para edição posterior). Se a planilha tiver uma coluna <b>Código</b> (código do cliente no ERP), ele é gravado na coluna Código da Carteira; clientes que já estão na Carteira (mesmo telefone, ou mesmo nome exato ou mesmo e-mail do mesmo vendedor) só recebem o código se estiverem sem ele. Contatos com o mesmo telefone já cadastrado na Carteira são ignorados automaticamente (a tela mostra quantos). <b>Master e Super Admin</b> veem ainda dois campos extras: "Importar para o vendedor" (escolhe para quem os contatos serão vinculados, em vez de sempre o próprio usuário logado) e "Observação" (opcional, aplica o mesmo texto às Observações de todos os clientes daquele lote — útil para marcar a origem, ex: "Migrado do ERP antigo")
             </li>
           </ul>
           <div class="help-tip">Quem vê o quê na Carteira: Vendedor e Líder enxergam apenas a própria carteira. Apenas o perfil <b>Master</b> (e o Super Admin) tem acesso à carteira de todos os vendedores da empresa, com filtro por vendedor e botão "Limpar Carteira" para reiniciar a de um vendedor específico.</div>
@@ -2537,8 +2537,11 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
       <div class="field"><label>Telefone</label><input type="text" id="cart-cli-telefone" placeholder="(11) 91234-5678" maxlength="16"/></div>
     </div>
     <div class="fgrid fg2">
-      <div class="field"><label>E-mail <span style="font-weight:400;color:var(--gray)">(opcional — habilita o envio de promoção por e-mail)</span></label><input type="email" id="cart-cli-email" placeholder="contato@empresa.com" autocomplete="off" autocapitalize="off" spellcheck="false"/></div>
+      <div class="field"><label>Código <span style="font-weight:400;color:var(--gray)">(do cliente no ERP)</span></label><input type="text" id="cart-cli-codigo" placeholder="Ex.: 12345" maxlength="30" autocomplete="off"/></div>
       <div class="field"><label>CEP</label><input type="text" id="cart-cli-cep" inputmode="numeric" placeholder="00000-000" maxlength="9" autocomplete="off" oninput="window.cartCepMask(this)"/></div>
+    </div>
+    <div class="fgrid">
+      <div class="field"><label>E-mail <span style="font-weight:400;color:var(--gray)">(opcional — habilita o envio de promoção por e-mail)</span></label><input type="email" id="cart-cli-email" placeholder="contato@empresa.com" autocomplete="off" autocapitalize="off" spellcheck="false"/></div>
     </div>
     <div class="fgrid fg2">
       <div class="field"><label>Segmento</label>
@@ -9706,7 +9709,7 @@ async function _pdEnviar(){
     await addDoc(collection(db,'oleos_pedidos'), {
       companyId:CID, uid:cu.uid, vendedorNome:cp?.name||'', numero, status:'enviado',
       clienteId:c.id,
-      cliente:{ nome:c.nome||'', responsavel:c.responsavel||'', telefone:c.telefone||'', email:c.email||'', segmento:c.segmento||'', cidade:c.cidade||'', bairro:c.bairro||'' },
+      cliente:{ nome:c.nome||'', codigo:c.codigo||'', responsavel:c.responsavel||'', telefone:c.telefone||'', email:c.email||'', segmento:c.segmento||'', cidade:c.cidade||'', bairro:c.bairro||'' },
       itens:linhas, total:_pdTotal(linhas), condicao:$('pd-obs').value.trim().slice(0,400),
       tabelaRef:_pd.tabela?.referencia||'', data:tod(), criadoEm:new Date().toISOString()
     });
@@ -9726,7 +9729,7 @@ async function _pdEnviar(){
 function _pdTextoCopia(p){
   const c = p.cliente||{};
   const l = ['PEDIDO '+p.numero+' — '+_pdData(p.data||p.criadoEm), 'Vendedor: '+(p.vendedorNome||''),
-    'Cliente: '+(c.nome||'')+(c.responsavel?' ('+c.responsavel+')':''),
+    'Cliente: '+(c.nome||'')+(c.codigo?' (Cód. '+c.codigo+')':'')+(c.responsavel?' ('+c.responsavel+')':''),
     'Telefone: '+(c.telefone||'—')+(c.email?' | E-mail: '+c.email:''),
     'Segmento: '+(c.segmento||'—')+' | '+[c.cidade,c.bairro].filter(Boolean).join(' / '), '', 'ITENS'];
   (p.itens||[]).forEach(i=>l.push(i.cod+' | '+i.nome+' | '+_pdTipoEmb(i.emb)+' | qtd '+i.qtd+' | '+_pdBRL(i.precoUnit)+' | '+_pdBRL(i.total)));
@@ -9746,9 +9749,9 @@ function _pdCsv(p){
   const c = p.cliente||{};
   const q = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const n2 = v => (Number(v)||0).toFixed(2).replace('.',',');
-  const linhas = [['Pedido','Data','Vendedor','Cliente','Telefone','Código','Produto','Gama','Embalagem','Qtd','Preço emb.','Total linha'].map(q).join(';')];
-  (p.itens||[]).forEach(i=>linhas.push([p.numero,_pdData(p.data||p.criadoEm),p.vendedorNome,c.nome,c.telefone,i.cod,i.nome,i.gama,i.emb,i.qtd,n2(i.precoUnit),n2(i.total)].map(q).join(';')));
-  linhas.push(['','','','','','','','','','','Total',n2(p.total)].map(q).join(';'));
+  const linhas = [['Pedido','Data','Vendedor','Cód. cliente','Cliente','Telefone','Código','Produto','Gama','Embalagem','Qtd','Preço emb.','Total linha'].map(q).join(';')];
+  (p.itens||[]).forEach(i=>linhas.push([p.numero,_pdData(p.data||p.criadoEm),p.vendedorNome,c.codigo||'',c.nome,c.telefone,i.cod,i.nome,i.gama,i.emb,i.qtd,n2(i.precoUnit),n2(i.total)].map(q).join(';')));
+  linhas.push(['','','','','','','','','','','','Total',n2(p.total)].map(q).join(';'));
   const blob = new Blob(['\ufeff'+linhas.join('\r\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pedido_'+p.numero+'.csv';
   document.body.appendChild(a); a.click(); a.remove();
@@ -9763,7 +9766,7 @@ function _pdImprimir(p){
     + 'table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left}th{background:#f1f1f1}'
     + '.r{text-align:right}.tot{font-size:14px;font-weight:bold;text-align:right;margin-top:10px}</style></head><body>'
     + '<h1>Pedido de vendas '+_pdEsc(p.numero)+'</h1><div class="sub">'+emp+' · '+_pdData(p.data||p.criadoEm)+' · Vendedor: '+_pdEsc(p.vendedorNome||'')+'</div>'
-    + '<div class="box"><b>'+_pdEsc(c.nome||'')+'</b>'+(c.responsavel?' — '+_pdEsc(c.responsavel):'')+'<br>Telefone: '+_pdEsc(c.telefone||'—')
+    + '<div class="box"><b>'+_pdEsc(c.nome||'')+'</b>'+(c.codigo?' · Cód. cliente: <b>'+_pdEsc(c.codigo)+'</b>':'')+(c.responsavel?' — '+_pdEsc(c.responsavel):'')+'<br>Telefone: '+_pdEsc(c.telefone||'—')
     + (c.email?' · E-mail: '+_pdEsc(c.email):'')+'<br>Segmento: '+_pdEsc(c.segmento||'—')+' · '+_pdEsc([c.cidade,c.bairro].filter(Boolean).join(' / '))+'</div>'
     + '<table><thead><tr><th>Código</th><th>Produto</th><th>Embalagem</th><th class="r">Qtd</th><th class="r">Preço</th><th class="r">Total</th></tr></thead><tbody>'
     + (p.itens||[]).map(i=>'<tr><td>'+_pdEsc(i.cod)+'</td><td>'+_pdEsc(i.nome)+'</td><td>'+_pdEsc(_pdTipoEmb(i.emb))+'</td><td class="r">'+i.qtd+'</td><td class="r">'+_pdBRL(i.precoUnit)+'</td><td class="r">'+_pdBRL(i.total)+'</td></tr>').join('')
@@ -9785,7 +9788,7 @@ function vapPedidoVer(id){
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:.5rem"><span class="badge '+si.cls+'">'+si.txt+'</span>'
     + (p.erpNumero?'<span style="font-size:.8rem">Nº no ERP: <b>'+_pdEsc(p.erpNumero)+'</b></span>':'')
     + '<span style="font-size:.78rem;color:var(--gray)">'+_pdData(p.data||p.criadoEm)+' · Vendedor: '+_pdEsc(p.vendedorNome||'')+'</span></div>'
-    + '<div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.82rem;line-height:1.6;margin-bottom:.6rem"><b>'+_pdEsc(c.nome||'')+'</b>'
+    + '<div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.82rem;line-height:1.6;margin-bottom:.6rem"><b>'+_pdEsc(c.nome||'')+'</b>'+(c.codigo?' · Cód. cliente: <b>'+_pdEsc(c.codigo)+'</b>':'')
     + (c.responsavel?' — '+_pdEsc(c.responsavel):'')+'<br>Telefone: '+_pdEsc(c.telefone||'—')+(c.email?' · '+_pdEsc(c.email):'')
     + '<br>'+_pdEsc(c.segmento||'—')+' · '+_pdEsc([c.cidade,c.bairro].filter(Boolean).join(' / '))+'</div>'
     + '<div style="overflow-x:auto"><table class="adm-table"><thead><tr><th>Código</th><th>Produto</th><th>Emb.</th><th style="text-align:right">Qtd</th><th style="text-align:right">Preço</th><th style="text-align:right">Total</th></tr></thead><tbody>'
@@ -11448,7 +11451,7 @@ function renderCarteiraLista(){
   const fVend   = $('cart-filtro-vendedor')?.value || '';
 
   let lista = _cartClientes.filter(c => {
-    if(busca && !((c.nome||'').toLowerCase().includes(busca) || (c.responsavel||'').toLowerCase().includes(busca) || (c.email||'').toLowerCase().includes(busca) || (busca.replace(/\D/g,'').length>=3 && (c.cep||'').includes(busca.replace(/\D/g,''))))) return false;
+    if(busca && !((c.nome||'').toLowerCase().includes(busca) || (c.responsavel||'').toLowerCase().includes(busca) || (c.email||'').toLowerCase().includes(busca) || (c.codigo||'').toLowerCase().includes(busca) || (busca.replace(/\D/g,'').length>=3 && (c.cep||'').includes(busca.replace(/\D/g,''))))) return false;
     if(fSeg && c.segmento !== fSeg) return false;
     if(fResult && _cartResultadoExibido(c) !== fResult) return false;
     if(fVend && c.uid !== fVend) return false;
@@ -11463,10 +11466,10 @@ function renderCarteiraLista(){
   if(!lista.length){ wrap.innerHTML = '<div class="empty">Nenhum cliente encontrado.</div>'; return; }
 
   const mostraVend = veTodaEmpresa && !fVend; // lista de um único vendedor: coluna Vendedor some
-  const _cw = mostraVend ? [180,120,80,90,100,70,100,232] : [190,125,85,95,105,72,232];
+  const _cw = mostraVend ? [180,70,120,80,90,100,70,100,232] : [190,70,125,85,95,105,72,232];
   wrap.innerHTML = `<div style="overflow-x:auto"><table class="adm-table cart-table" style="--cw:${_cw.reduce((a,b)=>a+b,0)}px"><colgroup>${_cw.map(w=>`<col style="width:${w}px">`).join('')}</colgroup>
     <thead><tr>
-      <th>Nome</th><th>Telefone</th><th>Segmento</th><th>Cidade/Bairro</th>
+      <th>Nome</th><th>Código</th><th>Telefone</th><th>Segmento</th><th>Cidade/Bairro</th>
       <th>Últ. contato</th><th>Status</th>${mostraVend?'<th>Vendedor</th>':''}<th>Ações</th>
     </tr></thead>
     <tbody>${lista.map(c => {
@@ -11486,6 +11489,7 @@ function renderCarteiraLista(){
       const rcStyle = ultHist ? `style="background:${(PROSP_CORES[rc]||'#999')}22;color:${PROSP_CORES[rc]||'#666'}"` : '';
       return `<tr>
         <td title="${_cartEscHtml(c.nome||'')}"><b>${c.nome||''}</b>${c.responsavel?`<br><span style="font-size:.72rem;color:var(--gray)">${c.responsavel}</span>`:''}</td>
+        <td>${c.codigo?_cartEscHtml(c.codigo):'—'}</td>
         <td title="${_cartEscHtml(c.telefone||'')}"><span>${c.telefone||'—'}</span>${c.email?`<br><span style="font-size:.7rem;color:var(--gray)">${_cartEscHtml(c.email)}</span>`:''}</td>
         <td>${c.segmento||'—'}</td>
         <td>${[c.cidade,c.bairro].filter(Boolean).join(' / ')||'—'}${c.cep?`<br><span style="font-size:.7rem;color:var(--gray)">CEP ${_cartFmtCep(c.cep)}</span>`:''}</td>
@@ -11539,6 +11543,7 @@ function abrirModalCarteiraCliente(id){
     $('cart-cli-nome').value = c.nome || '';
     $('cart-cli-telefone').value = c.telefone || '';
   $('cart-cli-email').value = c.email || '';
+    if($('cart-cli-codigo')) $('cart-cli-codigo').value = c.codigo || '';
     if($('cart-cli-cep')) $('cart-cli-cep').value = _cartFmtCep(c.cep);
     _selSeg('cart-cli-segmento', c.segmento || 'Outros');
     $('cart-cli-responsavel').value = c.responsavel || '';
@@ -11559,6 +11564,7 @@ function abrirModalCarteiraCliente(id){
     $('cart-cli-nome').value = '';
     $('cart-cli-telefone').value = '';
   $('cart-cli-email').value = '';
+    if($('cart-cli-codigo')) $('cart-cli-codigo').value = '';
     if($('cart-cli-cep')) $('cart-cli-cep').value = '';
     $('cart-cli-segmento').value = 'Outros';
     $('cart-cli-responsavel').value = '';
@@ -11604,6 +11610,7 @@ async function salvarCarteiraCliente(){
     nome,
     telefone: $('cart-cli-telefone').value.trim(),
     email: emailCli,
+    codigo: ($('cart-cli-codigo')?.value || '').trim(),
     cep: _cartNormCep($('cart-cli-cep')?.value),
     segmento: $('cart-cli-segmento').value,
     responsavel: $('cart-cli-responsavel').value.trim(),
@@ -11816,6 +11823,7 @@ window.cartImportarCSV = function(input){
       const iTel  = header.findIndex(h=>h.includes('whatsapp')||h.includes('wpp')||h.includes('telefon')||h.includes('celular')||h.includes('fone')||h.includes('phone')||h.includes('mobile')||h.includes('número')||h.includes('numero'));
       const iEmail = header.findIndex(h=>h.includes('mail'));
       const iCep   = header.findIndex(h=>h==='cep' || h.startsWith('cep ') || h.includes('c.e.p') || h.includes('postal'));
+      const iCod   = header.map(h=>h.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).findIndex(h=>h==='cod' || h==='cod.' || h.startsWith('codigo') || h.startsWith('cod ') || h.startsWith('cod.'));
       if(iNome===-1 || iTel===-1){
         _cartImpErro('csv', `Colunas não encontradas. Cabeçalho detectado: "${header.join(' | ')}". O arquivo precisa ter colunas com "Nome" e "Telefone" (ou WhatsApp/Celular).`);
         return;
@@ -11827,7 +11835,7 @@ window.cartImportarCSV = function(input){
         const telRaw = cols[iTel] || '';
         if(!nome) continue; // sem nome não dá pra criar cliente
         contatos.push({ nome, telefone: _cartNormalizarTel(telRaw) || telRaw,
-          email: iEmail>=0 ? _cartLimparEmail(cols[iEmail]) : '', cep: iCep>=0 ? _cartNormCep(cols[iCep]) : '' });
+          email: iEmail>=0 ? _cartLimparEmail(cols[iEmail]) : '', cep: iCep>=0 ? _cartNormCep(cols[iCep]) : '', codigo: iCod>=0 ? (cols[iCod]||'').trim() : '' });
       }
       if(!contatos.length){ _cartImpErro('csv','Nenhuma linha com nome encontrada no arquivo.'); return; }
       _cartImpPreview('csv', contatos);
@@ -11880,7 +11888,7 @@ function _cartImpPreview(tipo, contatos){
   div.innerHTML = `
     <div style="font-size:.75rem;font-weight:700;color:var(--g);margin-bottom:4px">✓ ${contatos.length} contato${contatos.length>1?'s':''} encontrado${contatos.length>1?'s':''}</div>
     ${semTel>0 ? `<div style="font-size:.72rem;color:var(--gray);margin-bottom:6px">ℹ️ ${semTel} sem telefone — pode completar depois no app</div>` : ''}
-    ${(contatos.some(c=>c.email)||contatos.some(c=>c.cep)) ? `<div style="font-size:.72rem;color:var(--gray);margin-bottom:6px">✉️ ${contatos.filter(c=>c.email).length} com e-mail · 📍 ${contatos.filter(c=>c.cep).length} com CEP</div>` : ''}
+    ${(contatos.some(c=>c.email)||contatos.some(c=>c.cep)||contatos.some(c=>c.codigo)) ? `<div style="font-size:.72rem;color:var(--gray);margin-bottom:6px">✉️ ${contatos.filter(c=>c.email).length} com e-mail · 📍 ${contatos.filter(c=>c.cep).length} com CEP · 🔢 ${contatos.filter(c=>c.codigo).length} com código</div>` : ''}
     <div style="border:1px solid var(--border);border-radius:var(--rsm);overflow:hidden;margin-bottom:.6rem;max-height:260px;overflow-y:auto">
       <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);background:var(--grayl);font-size:.72rem;font-weight:700">
         <input type="checkbox" id="_cimp-todos-${tipo}" checked onchange="window._cartImpToggleTodos('${tipo}')" style="width:15px;height:15px">
@@ -11889,7 +11897,7 @@ function _cartImpPreview(tipo, contatos){
       ${contatos.map((c,i)=>`
         <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);font-size:.78rem">
           <input type="checkbox" class="_cimp-chk-${tipo}" data-i="${i}" checked onchange="window._cartImpAtualizarContagem('${tipo}')" style="width:15px;height:15px">
-          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${_cartEscHtml(c.nome)}</b>${(c.email||c.cep)?`<br><span style="font-size:.68rem;color:var(--gray)">${_cartEscHtml([c.email, c.cep?'CEP '+_cartFmtCep(c.cep):''].filter(Boolean).join(' · '))}</span>`:''}</span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${_cartEscHtml(c.nome)}</b>${(c.email||c.cep||c.codigo)?`<br><span style="font-size:.68rem;color:var(--gray)">${_cartEscHtml([c.codigo?'Cód. '+c.codigo:'', c.email, c.cep?'CEP '+_cartFmtCep(c.cep):''].filter(Boolean).join(' · '))}</span>`:''}</span>
           <span style="color:var(--gray);white-space:nowrap">${c.telefone || '— sem telefone'}</span>
         </div>`).join('')}
     </div>
@@ -11951,6 +11959,11 @@ window._cartImpConfirmar = async function(tipo){
   const _nn = x => String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
   const nomeMap = new Map();
   _cartClientes.forEach(c => { if(c.uid===uidAlvo && !(c.telefone||'').replace(/\D/g,'')) { const k=_nn(c.nome); if(k && !nomeMap.has(k)) nomeMap.set(k,c); } });
+  // Linha com Código: se o telefone não bate, tenta achar o cliente do mesmo vendedor pelo nome exato (evita duplicar e só completa o código)
+  const emailMap = new Map();
+  _cartClientes.forEach(c => { if(c.uid===uidAlvo){ const k=(c.email||'').trim().toLowerCase(); if(k && !emailMap.has(k)) emailMap.set(k,c); } });
+  const nomeTodosMap = new Map();
+  _cartClientes.forEach(c => { if(c.uid===uidAlvo){ const k=_nn(c.nome); if(k && !nomeTodosMap.has(k)) nomeTodosMap.set(k,c); } });
   let importados = 0, duplicados = 0, atualizados = 0;
   try {
     const batch = writeBatch(db);
@@ -11964,10 +11977,11 @@ window._cartImpConfirmar = async function(tipo){
           const up = {};
           if(c.email && !exN.email){ up.email = c.email; exN.email = c.email; }
           if(c.cep && !exN.cep){ up.cep = c.cep; exN.cep = c.cep; }
+          if(c.codigo && !exN.codigo){ up.codigo = c.codigo; exN.codigo = c.codigo; }
           if(exN.id && Object.keys(up).length){ batch.update(doc(db,'carteira_clientes',exN.id), up); atualizados++; }
           return;
         }
-        nomeMap.set(_nn(c.nome), { id:'', email:c.email||'', cep:c.cep||'' });
+        nomeMap.set(_nn(c.nome), { id:'', email:c.email||'', cep:c.cep||'', codigo:c.codigo||'' });
       }
       if(telNorm && existentes.has(telNorm)){
         duplicados++;
@@ -11977,14 +11991,23 @@ window._cartImpConfirmar = async function(tipo){
           const up = {};
           if(c.email && !ex.email){ up.email = c.email; ex.email = c.email; }
           if(c.cep && !ex.cep){ up.cep = c.cep; ex.cep = c.cep; }
+          if(c.codigo && !ex.codigo){ up.codigo = c.codigo; ex.codigo = c.codigo; }
           if(Object.keys(up).length){ batch.update(doc(db,'carteira_clientes',ex.id), up); atualizados++; }
         }
         return;
       }
+      if(c.codigo){
+        const exNm = nomeTodosMap.get(_nn(c.nome)) || (c.email ? emailMap.get(String(c.email).trim().toLowerCase()) : null);
+        if(exNm && exNm.id){
+          duplicados++;
+          if(!exNm.codigo){ batch.update(doc(db,'carteira_clientes',exNm.id), { codigo: c.codigo }); exNm.codigo = c.codigo; atualizados++; }
+          return;
+        }
+      }
       if(telNorm) existentes.add(telNorm);
       const ref = doc(collection(db,'carteira_clientes'));
       batch.set(ref, {
-        nome: c.nome, telefone: c.telefone||'', email: c.email||'', cep: c.cep||'',
+        nome: c.nome, telefone: c.telefone||'', email: c.email||'', cep: c.cep||'', codigo: c.codigo||'',
         segmento: 'Outros', responsavel: '', cidade: '', bairro: '',
         resultadoUltimoContato: 'Inicial', dataUltimoContato: '', dataUltimaCompra: '',
         observacoes: obsPadrao, origem: 'importado', uid: uidAlvo, companyId: CID,
@@ -11999,12 +12022,24 @@ window._cartImpConfirmar = async function(tipo){
     return;
   }
 
+  // Aviso: clientes do vendedor que continuam sem código (só quando o arquivo trouxe códigos)
+  let avisoSemCod = '';
+  if(contatos.some(c=>c.codigo)){
+    const semCod = _cartClientes.filter(c => c.uid===uidAlvo && !c.codigo).map(c=>c.nome||'');
+    if(semCod.length){
+      avisoSemCod = `<div style="margin-top:10px;padding:10px 12px;background:#FEF3C7;border:1px solid #F3D9A4;border-radius:var(--rsm);text-align:left;font-size:.78rem;color:#92400E">
+        <b>⚠️ ${semCod.length} cliente${semCod.length>1?'s':''} deste vendedor continua${semCod.length>1?'m':''} sem código</b> (não apareceu${semCod.length>1?'ram':''} na listagem, ou o telefone, e-mail e nome não bateram). Confira e, se preciso, edite com ✏️:
+        <div style="max-height:160px;overflow-y:auto;margin-top:6px;font-size:.74rem;color:#78350F">${semCod.sort((a,b)=>a.localeCompare(b)).map(n=>'• '+_cartEscHtml(n)).join('<br>')}</div>
+      </div>`;
+    }
+  }
   if(div){
     div.innerHTML = `
       <div style="padding:12px 14px;background:var(--gl);border-radius:var(--rsm);text-align:center">
         <div style="font-size:.85rem;font-weight:700;color:var(--g)">${importados} cliente${importados===1?'':'s'} importado${importados===1?'':'s'}!</div>
         ${duplicados>0?`<div style="font-size:.72rem;color:var(--gray);margin-top:4px">${duplicados} já cadastrado${duplicados>1?'s':''} (ignorado${duplicados>1?'s':''})</div>`:''}
-        ${atualizados>0?`<div style="font-size:.72rem;color:var(--gray);margin-top:4px">${atualizados} já cadastrado${atualizados>1?'s':''} receberam e-mail/CEP</div>`:''}
+        ${atualizados>0?`<div style="font-size:.72rem;color:var(--gray);margin-top:4px">${atualizados} já cadastrado${atualizados>1?'s':''} receberam e-mail/CEP/código</div>`:''}
+        ${avisoSemCod}
         <button class="btn-save" style="margin-top:10px" onclick="closeModal('modal-carteira-importar')">Fechar</button>
       </div>`;
   }
