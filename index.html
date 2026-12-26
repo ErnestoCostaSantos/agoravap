@@ -1637,7 +1637,7 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
           <ul>
             <li><b>Data do lançamento</b> — Seletor de calendário; a data selecionada é exibida no formato DD/MM/AA sobre o campo. Editar um lançamento anterior é só selecionar a data acima (datas futuras são bloqueadas).</li>
             <li><b>Contatos Efetivos do Dia</b> — Carteira · Prosp. Int. · Vis. Ativos · Vis. Inativos · Prosp. Ext. · Outras Externas · Inválidos</li>
-            <li><b>Cotações e Pedidos</b> — Qtd. Cotações · Valor Total (R$) · Qtd. Pedidos · Valor Total dos Pedidos (R$)</li>
+            <li><b>Cotações e Pedidos</b> — Qtd. Cotações · Valor Total (R$) · Qtd. Pedidos · Valor Total dos Pedidos (R$). Os valores podem ser digitados com ou sem ponto: 8000, 8.000 ou 8.000,00 gravam o mesmo valor</li>
             <li><b>Cotações Perdidas</b> — Dividido em 4 grupos, cada um com uma cor própria para facilitar a leitura (Carga · Passeio · Óleo · Variadas), e em cada grupo os 3 campos lado a lado: Perdas por Preço (R$) · Perdas por Estoque (R$) · Perdas Outras Causas (R$)</li>
             <li><b>Meta Mensal (R$)</b> — Campo somente leitura, numa linha própria logo antes do botão de registrar; exibe a meta do mês cadastrada no módulo Administrativo</li>
             <li><b>Relatório das 2 Principais Vendas Perdidas por Dia</b> — Acima do Top 10 Clientes. O vendedor registra manualmente até 42 linhas com Data (formato DD/MM/AAAA, digitado com máscara automática) · Cliente · Produtos · Razão (texto livre, até 24 caracteres, opcional) · Venda Perdida (R$), usando o botão "+ Adicionar Linha". Datas futuras são bloqueadas. Ao salvar, a lista é reordenada automaticamente por data (mais recente primeiro) — o mesmo acontece a cada novo login ou troca de dia. O total acumulado em R$ aparece no canto superior direito, atualizado em tempo real. Cada linha pode ser removida individualmente pelo ✕. No fim do mês, use "Zerar Lista" para reiniciar o relatório.
@@ -1766,6 +1766,7 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
             <li><b>Campos do lançamento</b> — Empresa, Responsável, Tipo (Acompanhamento, Prospecção ou Atualizar/Reativar — seleção única), Segmento (6 opções), Telefone, Local na Área de Saturação, Resultado (Agendado, Sem interesse, Não atendeu, <b>Não visitou</b> (o vendedor não conseguiu visitar o cliente), Fez Cotação, Vendeu, Ctto Inválido, Cadastro, Promo via Whats, Promo via E-mail ou Atualizado) e Próximo Contato. O resultado <b>Atualizado</b> é provisório: serve para registrar que o cliente foi conferido e atualizado a partir da lista impressa da carteira. Ao escolhê-lo, o Tipo muda sozinho para Atualizar/Reativar; ele aparece no card da Carteira e nos filtros, mas <b>não entra no gráfico</b>, não muda Ativo/Inativo e não encerra pendência. O resultado <b>Promo via Whats</b> é preenchido automaticamente quando o vendedor usa o botão WhatsApp da Carteira ou da lista do CRM (💬), e o <b>Promo via E-mail</b> quando usa o botão ✉️ — o botão 💬 do CRM também abre a janela "Enviar promoção" quando há promoção ativa — e também pode ser escolhido manualmente. Ao escolher <b>Promo via E-mail</b> em um <b>lançamento novo</b> (aberto pela Carteira, pelo CRM ou digitando o cliente), aparece o campo <b>E-mail do cliente</b> (já preenchido quando o cliente é da Carteira e tem e-mail; se for cliente avulso, digite) e, ao salvar, abre a janela "Enviar promoção": o lançamento só é registrado quando você toca em "Abrir e-mail" (se fechar a janela, nada é registrado). <b>Prospecto que ainda não está na Carteira:</b> digite o nome da empresa e o e-mail e envie normalmente — o lançamento fica <b>avulso no CRM</b> e <b>nada é cadastrado na Carteira</b>. Cadastrar na Carteira é opcional, por decisão do vendedor, caso o prospecto demonstre interesse. O e-mail digitado vale só para aquele envio e não fica guardado: ao cadastrar o cliente, digite-o de novo. Os envios avulsos anteriores não se ligam sozinhos ao cliente cadastrado depois; a partir do cadastro, digite o nome exatamente como está na Carteira para os próximos lançamentos entrarem no histórico dele. Nesses lançamentos, o campo Local mostra "Promoção: [nome]"; o Master pode filtrar por esse resultado (e ver a contagem por vendedor nos gráficos) para acompanhar quem envia promoções pelo app</li>
             <li><b>Resultado "Cliente estocado"</b> — Novo Resultado do CRM e da Carteira: o cliente está estocado. Aparece na lista do Novo Lançamento e nos filtros de Resultado, com a cor índigo. Também existe na lista de Resultado do módulo Óleos (Royal).</li>
             <li><b>Vínculo automático com a Carteira</b> — Se o texto digitado em Empresa bater com um cliente já cadastrado, o lançamento vincula automaticamente: aparece o aviso "🔗 Vinculado à Carteira de Clientes", e Responsável/Telefone/Segmento são preenchidos a partir do cadastro do cliente. Esse lançamento passa a contar no histórico do cliente (veja 2.7). Para registrar como lançamento avulso, fora da Carteira (por exemplo uma prospecção de empresa nova), clique em "Desvincular" no próprio aviso. Quando o Resultado é "Vendeu" e há vínculo, a Data da Última Compra do cliente é atualizada automaticamente</li>
+            <li><b>Resultado obrigatório</b> — No lançamento novo, o Resultado abre em "Selecione…". Escolha o que aconteceu no contato; sem isso o app não salva</li>
             <li><b>Próximo Contato</b> — Pode ser digitado ou escolhido num calendário; é a data usada pelo lembrete de pendências (veja abaixo)</li>
             <li><b>Totais e filtros</b> — Contadores "Hoje" e "Este Mês" no topo (ambos respeitam os mesmos filtros de Vendedor e Resultado aplicados na tela, para os números ficarem sempre consistentes entre si); filtros por Mês, Resultado e (Líder/Master/SuperAdmin) por Vendedor</li>
             <li><b>Gráfico "Resultado do Mês por Vendedor"</b> — Visível para Líder/Master/SuperAdmin, mostra a distribuição de Resultados por vendedor no mês selecionado. Um seletor acima do gráfico alterna entre três visões: <b>Prospecção</b> (só lançamentos Tipo Prospecção — visão padrão ao abrir a tela), <b>Manutenção de Carteira</b> (Tipo Acompanhamento ou Atualizar/Reativar) e <b>Tudo</b> (todos os Tipos juntos). O card fica oculto quando não há nenhum lançamento no mês para a categoria selecionada. O resultado provisório <b>Atualizado</b> não é contado no gráfico</li>
@@ -2629,6 +2630,7 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
       <div class="field"><label id="lbl-prosp-local">Local na Área de Saturação</label><input type="text" id="prosp-local" placeholder="Ex: Zona Norte, quadra 12" style="width:100%"/></div>
       <div class="field"><label>Resultado</label>
         <select id="prosp-resultado" style="width:100%">
+          <option value="">Selecione…</option>
           <option value="Agendado">Agendado</option>
           <option value="Sem interesse">Sem interesse</option>
           <option value="Não atendeu">Não atendeu</option>
@@ -3044,6 +3046,17 @@ window.mesExtenso = mesExtenso; // exposto para testar formatos de mês no Conso
 const fD = d => { try { const [y, m, dd] = d.split('-'); return `${dd}/${m}/${y}`; } catch { return d; } };
 const fC = v => 'R$\u00a0' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const n0 = v => Number(v) || 0;
+// Lê valor em reais digitado de qualquer jeito: 8000 · 8000,50 · 8.000 · 8.000,00 · 8000.50 (antes "8.000" virava R$ 8,00)
+function vapNumBR(v){
+  let t = String(v==null ? '' : v).replace(/[^0-9.,]/g,'');
+  if(!t) return 0;
+  const vir = t.lastIndexOf(','), pto = t.lastIndexOf('.');
+  if(vir>=0 && vir>pto) t = t.replace(/\./g,'').replace(/,(?=.*,)/g,'').replace(',','.');  // 1.234,56
+  else if(vir>=0)       t = t.replace(/,/g,'');                                            // 1,234.56
+  else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g,'');                         // 8.000 · 1.234.567
+  else                  t = t.replace(/\.(?=.*\.)/g,'');                                   // 8000.50
+  return parseFloat(t) || 0;
+}
 
 function toast(m, ms = 2600) {
   const t = $('toast'); t.textContent = m; t.classList.add('show');
@@ -3634,6 +3647,7 @@ onAuthStateChanged(auth, async user => {
     // Pop-up de boas-vindas (vendedor, líder e master, 1x/dia)
     setTimeout(async () => {
       if(isOleos){ if(window.vapVerificarPopupPromo) await window.vapVerificarPopupPromo(); return; }   // só o pop-up de promoção (sem pop-up de CRM)
+      if(window.vapMostrarAviso) await window.vapMostrarAviso();   // aviso temporário à equipe (some sozinho após a última data)
       if(window.vapVerificarPopupPromo) await window.vapVerificarPopupPromo();
       // Se o pop-up de promoções não abriu (sem promoção ativa ou já visto hoje), o de
       // Pendências do CRM é disparado direto aqui; se abriu, é encadeado no fechamento dele.
@@ -3871,10 +3885,8 @@ function startListeners(){
 // Ao sair de campo de valor, formata para BR sem separador de milhar
 function fmtValInput(el){
   if(!el || !el.value.trim()) return;
-  // Remove tudo exceto digitos, ponto e virgula
-  const cleaned = el.value.replace(/[^0-9.,]/g,'').replace(',','.');
-  const v = parseFloat(cleaned);
-  if(!isNaN(v) && v >= 0){
+  const v = vapNumBR(el.value);
+  if(/\d/.test(el.value)){
     el.value = v.toFixed(2).replace('.',',');
   } else {
     el.value = '';
@@ -3909,7 +3921,7 @@ const PER_IDS=PER_GRUPOS.flatMap(g=>PER_CAUSAS.map(c=>`per-${c}-${g}`));
 
 // ── Calcula total de perdas automaticamente ────────────────
 function calcTotalPerdas(){
-  const t = PER_IDS.reduce((a,id)=>a+(parseFloat(($(id)?.value||'0').replace(',','.'))||0),0);
+  const t = PER_IDS.reduce((a,id)=>a+vapNumBR($(id)?.value),0);
   // per-total field removed — total de perdas não exibido separadamente
 }
 PER_IDS.forEach(id=>{
@@ -4023,7 +4035,7 @@ $('btn-salvar-contatos').onclick = async () => {
 
 // ── Salvar Cotações e Pedidos ─────────────────────────────
 $('btn-salvar-cotacoes').onclick = async () => {
-  const pv = v => { const raw=($(v)?.value||'0').trim().replace(/[^0-9.,]/g,'').replace(',','.'); return parseFloat(raw)||0; };
+  const pv = v => vapNumBR($(v)?.value);
   const cotQtd    = n0($('cot-qtd').value);
   const cotValor  = pv('cot-valor');
   const pedQtd    = n0($('ped-qtd').value);
@@ -4138,8 +4150,7 @@ window.t10change = function(el) {
   } else if(field === 'pedAtu') {
     _top10Atu[id].pedAtu = parseInt(el.value)||0;
   } else if(field === 'venAtu') {
-    const raw = (el.value||'0').replace(/[^0-9.,]/g,'').replace(',','.');
-    _top10Atu[id].venAtu = parseFloat(raw)||0;
+    _top10Atu[id].venAtu = vapNumBR(el.value);
   }
 };
 
@@ -4248,8 +4259,7 @@ function _perdasTotal(){
 }
 
 function _perdasParseMoney(v){
-  const raw = (v||'0').toString().replace(/[^0-9.,]/g,'').replace(',','.');
-  return parseFloat(raw)||0;
+  return vapNumBR(v);
 }
 
 function _perdasAtualizarResumo(){
@@ -7004,8 +7014,7 @@ window.vapInitRankClientes = vapInitRankClientes;
 async function vapLancarCliente() {
   const CID = _vapGetCompanyId(); if (!CID) return;
   const cliente = document.getElementById('vap-rc-cliente')?.value.trim();
-  const valorRaw = (document.getElementById('vap-rc-valor')?.value||'0').replace(/[^0-9.,]/g,'').replace(',','.');
-  const valor = parseFloat(valorRaw) || 0;
+  const valor = vapNumBR(document.getElementById('vap-rc-valor')?.value);
   const mes = parseInt(document.getElementById('vap-rc-mes')?.value);
   const ano = parseInt(document.getElementById('vap-rc-ano')?.value);
   const errEl = document.getElementById('vap-rc-erro');
@@ -7916,6 +7925,47 @@ function _vapPopupIniciarCarrossel(slides){
   },VAP_POPUP_CARROSSEL_MS);
 }
 
+// ── AVISO TEMPORÁRIO À EQUIPE ─────────────────────────────────────────────
+// Só vendedores da Dealer, 1x por dia, nas datas abaixo; depois delas não aparece mais.
+// Para testar em qualquer dia: abrir www.agoravap.com.br/?empresa=dealer&aviso=teste e entrar.
+const VAP_AVISO = {
+  empresa: 'uppspFW7IBIKcQ24Mqh1',
+  dias: ['2026-12-28','2026-12-29','2026-12-30'],
+  titulo: 'Vamos fazer a coisa certa?',
+  texto: 'Colabore! Use corretamente todas as telas do seu App e registre suas vendas e cotações perdidas!',
+  vendedor: `<svg viewBox="0 0 320 250" width="100%" role="img" aria-label="Vendedor sorrindo, com o celular na mão e o polegar para cima" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="250" fill="#FDE4E1"/><circle cx="160" cy="138" r="112" fill="#F9C9C4"/><path d="M144 140h32v36h-32z" fill="#BF8054"/><path d="M78 250c0-52 20-76 58-82l24 20 24-20c38 6 58 30 58 82z" fill="#C53030"/><path d="M136 168l24 21-15 16-19-33zM184 168l-24 21 15 16 19-33z" fill="#fff"/><path d="M144 160h32l8 8-24 21-24-21z" fill="#BF8054"/><path d="M160 189v61" stroke="#9B2C2C" stroke-width="2"/><ellipse cx="117" cy="108" rx="7" ry="10" fill="#D99A6C"/><ellipse cx="203" cy="108" rx="7" ry="10" fill="#D99A6C"/><path d="M118 94c0-28 17-42 42-42s42 14 42 42v14c0 27-19 44-42 44s-42-17-42-44z" fill="#D99A6C"/><path d="M116 98c-6-36 14-56 45-56 30 0 48 18 43 56-3-10-6-16-10-21-20 4-46 2-62-4-7 6-12 14-16 25z" fill="#2B211C"/><circle cx="143" cy="103" r="4.5" fill="#2B211C"/><circle cx="177" cy="103" r="4.5" fill="#2B211C"/><path d="M135 91q8-5 15 0M170 91q8-5 15 0" fill="none" stroke="#2B211C" stroke-width="3" stroke-linecap="round"/><path d="M160 107l-4 11h7" fill="none" stroke="#BF8054" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 126c10 13 25 13 34 0z" fill="#fff" stroke="#8C3B2E" stroke-width="2" stroke-linejoin="round"/><path d="M84 250c-14-22-26-44-32-66l22-8c10 18 22 34 36 48z" fill="#C53030"/><path d="M50 186l25-9-3-9-25 9z" fill="#fff"/><path d="M46 176c-7-10-9-20-6-28 1-4 6-5 9-3l1-20c0-9 13-9 13 0v18l12 1c7 1 9 7 6 12 2 5 0 9-4 11l-6 5z" fill="#D99A6C"/><path d="M63 151h14M64 160h13" stroke="#BF8054" stroke-width="2" stroke-linecap="round"/><path d="M236 250c12-18 22-34 28-52l-22-10c-8 16-18 28-32 40z" fill="#C53030"/><path d="M242 189l24 11 4-9-24-11z" fill="#fff"/><rect x="238" y="118" width="40" height="70" rx="7" fill="#1C2833"/><rect x="242" y="125" width="32" height="54" rx="3" fill="#fff"/><path d="M247 137h22M247 146h14" stroke="#C9D0D5" stroke-width="4" stroke-linecap="round"/><path d="M249 162l6 6 12-13" fill="none" stroke="#1E8449" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M246 184c-6-6-10-14-10-22 0-5 6-6 8-2l4 8h22c5 0 7 6 3 9 3 4 1 8-3 9l-4 5z" fill="#D99A6C"/></svg>`,
+  vendedora: `<svg viewBox="0 0 320 250" width="100%" role="img" aria-label="Vendedora sorrindo, com o celular na mão e o polegar para cima" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="250" fill="#FDE4E1"/><circle cx="160" cy="138" r="112" fill="#F9C9C4"/><path d="M104 92c0-38 24-58 56-58s56 20 56 58v52c0 14-10 22-22 22h-68c-12 0-22-8-22-22z" fill="#4A2C1D"/><path d="M144 140h32v36h-32z" fill="#D3946B"/><path d="M78 250c0-52 20-76 58-82l24 20 24-20c38 6 58 30 58 82z" fill="#C53030"/><path d="M136 168l24 21-15 16-19-33zM184 168l-24 21 15 16 19-33z" fill="#fff"/><path d="M144 160h32l8 8-24 21-24-21z" fill="#D3946B"/><path d="M160 189v61" stroke="#9B2C2C" stroke-width="2"/><ellipse cx="117" cy="108" rx="7" ry="10" fill="#E8B08A"/><ellipse cx="203" cy="108" rx="7" ry="10" fill="#E8B08A"/><path d="M118 94c0-28 17-42 42-42s42 14 42 42v14c0 27-19 44-42 44s-42-17-42-44z" fill="#E8B08A"/><path d="M118 100c-2-34 16-50 42-50 27 0 44 16 42 50-6-14-16-23-30-28-14 14-34 22-54 28z" fill="#4A2C1D"/><circle cx="118" cy="121" r="3" fill="#F6C445"/><circle cx="202" cy="121" r="3" fill="#F6C445"/><circle cx="143" cy="103" r="4.5" fill="#2B211C"/><circle cx="177" cy="103" r="4.5" fill="#2B211C"/><path d="M135 91q8-5 15 0M170 91q8-5 15 0" fill="none" stroke="#4A2C1D" stroke-width="3" stroke-linecap="round"/><path d="M160 107l-4 11h7" fill="none" stroke="#D3946B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 126c10 13 25 13 34 0z" fill="#fff" stroke="#8C3B2E" stroke-width="2" stroke-linejoin="round"/><path d="M84 250c-14-22-26-44-32-66l22-8c10 18 22 34 36 48z" fill="#C53030"/><path d="M50 186l25-9-3-9-25 9z" fill="#fff"/><path d="M46 176c-7-10-9-20-6-28 1-4 6-5 9-3l1-20c0-9 13-9 13 0v18l12 1c7 1 9 7 6 12 2 5 0 9-4 11l-6 5z" fill="#E8B08A"/><path d="M63 151h14M64 160h13" stroke="#D3946B" stroke-width="2" stroke-linecap="round"/><path d="M236 250c12-18 22-34 28-52l-22-10c-8 16-18 28-32 40z" fill="#C53030"/><path d="M242 189l24 11 4-9-24-11z" fill="#fff"/><rect x="238" y="118" width="40" height="70" rx="7" fill="#1C2833"/><rect x="242" y="125" width="32" height="54" rx="3" fill="#fff"/><path d="M247 137h22M247 146h14" stroke="#C9D0D5" stroke-width="4" stroke-linecap="round"/><path d="M249 162l6 6 12-13" fill="none" stroke="#1E8449" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M246 184c-6-6-10-14-10-22 0-5 6-6 8-2l4 8h22c5 0 7 6 3 9 3 4 1 8-3 9l-4 5z" fill="#E8B08A"/></svg>`
+};
+function vapMostrarAviso(){
+  return new Promise(resolve=>{
+    try{
+      const teste = new URLSearchParams(location.search).get('aviso')==='teste';
+      const chave = 'vapAvisoVisto_'+(cu?.uid||'');
+      if(!cu?.uid || !cp) return resolve();
+      if(!teste){
+        if(cp.role!=='vendedor' || _vapGetCompanyId()!==VAP_AVISO.empresa) return resolve();
+        if(!VAP_AVISO.dias.includes(tod()) || localStorage.getItem(chave)===tod()) return resolve();
+      }
+      document.getElementById('vap-aviso')?.remove();
+      const ov = document.createElement('div');
+      ov.id = 'vap-aviso';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+      ov.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="vap-aviso-tit" style="background:#fff;border-radius:16px;overflow:hidden auto;width:100%;max-width:400px;max-height:94vh;box-shadow:0 12px 40px rgba(0,0,0,.4);text-align:center">
+        <div style="line-height:0">${/^patr[ií]cia/i.test((cp.name||'').trim()) ? VAP_AVISO.vendedora : VAP_AVISO.vendedor}</div>
+        <div style="padding:20px 24px 24px">
+          <div id="vap-aviso-tit" style="font-size:1.45rem;font-weight:800;line-height:1.2;color:#C53030;margin-bottom:10px">${VAP_AVISO.titulo}</div>
+          <div style="font-size:1.05rem;line-height:1.5;color:#1C2833;margin-bottom:20px">${VAP_AVISO.texto}</div>
+          <button type="button" id="vap-aviso-ok" style="width:100%;min-height:48px;border:none;border-radius:10px;background:#C53030;color:#fff;font-family:inherit;font-size:1.05rem;font-weight:700;cursor:pointer">Entendi</button>
+        </div></div>`;
+      document.body.appendChild(ov);
+      const ok = document.getElementById('vap-aviso-ok');
+      ok.onclick = ()=>{ if(!teste){ try{ localStorage.setItem(chave, tod()); }catch(e){} } ov.remove(); resolve(); };
+      ok.focus();
+    }catch(e){ console.warn('[VAP] aviso:', e); resolve(); }
+  });
+}
+window.vapMostrarAviso = vapMostrarAviso;
+
 async function vapVerificarPopupPromo(){
   try{
     if(!cp||(cp.role!=='vendedor'&&cp.role!=='lider'&&cp.role!=='master'&&cp.role!=='sdr'&&cp.role!=='oleos'))return; // vendedor, líder, master, SDR e vendedor de óleos recebem o pop-up
@@ -8032,8 +8082,7 @@ async function vapRegistrarVendaPromo(promoId, promoNome) {
   const msgEl = document.getElementById('vap-vp-msg-' + promoId);
   const anteriorEl = document.getElementById('vap-vp-anterior-' + promoId);
   if (!input) return;
-  const raw = input.value.replace(/[^0-9.,]/g,'').replace(',','.');
-  const novaVenda = parseFloat(raw) || 0;
+  const novaVenda = vapNumBR(input.value);
   if (novaVenda <= 0) { if(msgEl) msgEl.textContent='Informe um valor válido.'; return; }
   const hoje = tod(); // YYYY-MM-DD local (interno)
   const meuUid = cu?.uid || '';
@@ -8613,6 +8662,7 @@ async function vapProspSalvar(){
   const proximoContato = $('prosp-proximo').value || ''; // input type=date já entrega YYYY-MM-DD
   const clienteId = $('prosp-cliente-id')?.value || '';
   if(!empresa){ toast('Informe a empresa.'); return; }
+  if(!resultado){ toast('Escolha o Resultado: o que aconteceu neste contato?'); $('prosp-resultado').focus(); return; }
   // Lançamento NOVO com Resultado "Promo via E-mail": não grava aqui. Abre a janela de envio (igual ao botão ✉️);
   // o registro é gravado uma única vez, ao tocar em "Abrir e-mail" (com o nome da promoção). Cancelando, nada é registrado.
   if(!id && resultado==='Promo via E-mail'){
@@ -9999,7 +10049,7 @@ function vapSdrConfigurarModal(){
   if(sdr){ vapSdrAtualizarContexto(); }
   else {
     const sel = $('prosp-resultado');
-    if(sel){ sel.innerHTML = PROSP_RESULTADOS_VENDEDOR.map(r=>`<option value="${r}">${r}</option>`).join(''); sel.value = PROSP_RESULTADOS_VENDEDOR[0]; }
+    if(sel){ sel.innerHTML = '<option value="">Selecione…</option>' + PROSP_RESULTADOS_VENDEDOR.map(r=>`<option value="${r}">${r}</option>`).join(''); sel.value = ''; }
   }
 }
 window.vapSdrConfigurarModal = vapSdrConfigurarModal;
@@ -10823,7 +10873,7 @@ function vapProspLimparForm(){
   $('prosp-id').value=''; $('prosp-empresa').value=''; $('prosp-responsavel').value='';
   $('prosp-cliente-id').value='';
   _selSeg('prosp-segmento', cp?.role==='sdr' ? PROSP_SEGMENTOS_SDR[0] : PROSP_SEGMENTOS[0]); $('prosp-telefone').value=''; $('prosp-local').value='';
-  $('prosp-resultado').value=PROSP_RESULTADOS[0]; $('prosp-proximo').value='';
+  $('prosp-resultado').value=''; $('prosp-proximo').value='';
   atualizarProspProximoFmt();
   if($('prosp-email')){ $('prosp-email').value=''; $('prosp-email').dataset.auto=''; }
   vapProspAtualizarVinculoInfo();
@@ -10874,7 +10924,7 @@ function vapProspEditar(id){
   $('prosp-id').value=p.id; $('prosp-empresa').value=p.empresa||''; $('prosp-responsavel').value=p.responsavel||'';
   $('prosp-cliente-id').value = p.clienteId || '';
   _selSeg('prosp-segmento', p.segmento||PROSP_SEGMENTOS[0]); $('prosp-telefone').value=p.telefone||'';
-  $('prosp-local').value=p.localSaturacao||''; vapProspGarantirOpcaoResultado(p.resultado); $('prosp-resultado').value=p.resultado||PROSP_RESULTADOS[0];
+  $('prosp-local').value=p.localSaturacao||''; vapProspGarantirOpcaoResultado(p.resultado); $('prosp-resultado').value=p.resultado||'';
   $('prosp-proximo').value=p.proximoContato||'';
   atualizarProspProximoFmt();
   vapProspAtualizarVinculoInfo();
