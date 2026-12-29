@@ -915,19 +915,31 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
             <label>Último contato</label>
             <select id="cart-filtro-resultado" style="width:100%">
               <option value="">Todos</option>
-              <optgroup label="Último lançamento do CRM">
-                <option value="Agendado">Agendado</option>
-                <option value="Fez Cotação">Fez Cotação</option>
-                <option value="Vendeu">Vendeu</option>
-                <option value="Cadastro">Cadastro</option>
-                <option value="Cliente estocado">Cliente estocado</option>
-                <option value="Sem interesse">Sem interesse</option>
-                <option value="Não atendeu">Não atendeu</option>
-                <option value="Ctto Inválido">Ctto Inválido</option>
-                <option value="Promo via Whats">Promo via Whats</option>
-                <option value="Promo via E-mail">Promo via E-mail</option>
-                <option value="Atualizado">Atualizado</option>
-                <option value="Transferido">Transferido</option>
+              <option value="Transferido">Transferido (lead da SDR)</option>
+              <optgroup label="Avancei">
+                <option value="Agendado">Agendado/Adiado</option>
+                <option value="Fez Cotação">Fiz cotação</option>
+                <option value="Vendeu">Vendi</option>
+                <option value="Cadastro">Trouxe cadastro</option>
+                <option value="Conversei">Conversei, sem definição</option>
+                <option value="Cliente estocado">Cliente adiou (estocado)</option>
+              </optgroup>
+              <optgroup label="Não consegui falar">
+                <option value="Não atendeu">Não me atendeu</option>
+                <option value="Não visitou">Não consegui visitar</option>
+              </optgroup>
+              <optgroup label="Perdi ou encerrei">
+                <option value="Perdi preço">Perdi – preço</option>
+                <option value="Perdi estoque">Perdi – sem estoque</option>
+                <option value="Perdi prazo">Perdi – prazo de entrega</option>
+                <option value="Perdi outro">Perdi – outro motivo</option>
+                <option value="Sem interesse">Cliente sem interesse</option>
+                <option value="Ctto Inválido">Contato inválido</option>
+              </optgroup>
+              <optgroup label="Outros">
+                <option value="Promo via Whats">Enviei promo (Whats)</option>
+                <option value="Promo via E-mail">Enviei promo (E-mail)</option>
+                <option value="Atualizado">Atualizei dados</option>
               </optgroup>
               <optgroup label="Cadastro manual (clientes sem histórico no CRM)">
                 <option value="Pedido">Pedido</option>
@@ -936,6 +948,13 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
                 <option value="Inicial">Inicial</option>
                 <option value="Aguardando">Aguardando</option>
               </optgroup>
+            </select>
+          </div>
+          <div class="ff" style="min-width:130px">
+            <label>Ordenar por</label>
+            <select id="cart-ordem" style="width:100%">
+              <option value="">Nome (A–Z)</option>
+              <option value="cidade">Cidade (A–Z)</option>
             </select>
           </div>
           <div class="ff" id="ff-cart-vendedor" style="display:none;min-width:150px">
@@ -977,17 +996,6 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
           <div class="field"><label>Resultado</label>
             <select id="prosp-filtro-resultado" style="width:100%">
               <option value="">Todos os resultados</option>
-              <option value="Agendado">Agendado</option>
-              <option value="Sem interesse">Sem interesse</option>
-              <option value="Não atendeu">Não atendeu</option>
-              <option value="Fez Cotação">Fez Cotação</option>
-              <option value="Vendeu">Vendeu</option>
-              <option value="Ctto Inválido">Ctto Inválido</option>
-              <option value="Cadastro">Cadastro</option>
-              <option value="Cliente estocado">Cliente estocado</option>
-              <option value="Promo via Whats">Promo via Whats</option>
-              <option value="Promo via E-mail">Promo via E-mail</option>
-              <option value="Atualizado">Atualizado</option>
             </select>
           </div>
           <div class="field" id="ff-prosp-vendedor" style="display:none">
@@ -1738,12 +1746,13 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
           <p>Cada vendedor mantém sua própria carteira de clientes dentro do AgoraVAP!, com busca, filtros, cadastro manual, importação em massa e um histórico de relacionamento integrado ao módulo CRM.</p>
           <ul>
             <li><b>Campos do cliente</b> — Nome, Telefone, E-mail (opcional — habilita o botão ✉️ de envio de promoção por e-mail), Segmento (6 opções), Responsável, Cidade, Bairro, Data da Última Compra (formato DD/MM/AAAA com máscara automática) e Observações. <b>Resultado do Último Contato</b> e <b>Data do Último Contato</b> só ficam disponíveis para edição enquanto o cliente não tem nenhum lançamento no histórico do CRM — assim que o primeiro lançamento é feito, esses dois campos somem da edição e passam a ser calculados automaticamente (veja abaixo)</li>
-            <li><b>Status Ativo/Inativo</b> — Calculado automaticamente: um cliente fica <b>Inativo</b> quando a Data da Última Compra está há mais de 6 meses; sem necessidade de marcar manualmente. <b>Atenção:</b> o status olha só a Data da Última Compra, e não o "Último contato" da lista. Por isso um cliente pode estar <b>Ativo</b> com o último contato em "Fez Cotação" ou "Agendado" (a compra foi antes, e o contato mais recente é outro). A data é gravada por um lançamento <b>Vendeu</b> vinculado ao cliente, mas também pode ter sido <b>digitada no cadastro</b> (✏️), vir de uma importação ou nascer do resultado "Pedido"</li>
+            <li><b>Ordenar por</b> — Na barra de filtros da Carteira, escolha <b>Nome (A–Z)</b> ou <b>Cidade (A–Z)</b>. Por cidade, os clientes ficam em ordem de cidade, depois bairro e nome; quem está sem cidade no cadastro fica no fim. Funciona junto com os filtros</li>
+            <li><b>Status Ativo/Inativo</b> — Calculado automaticamente: um cliente fica <b>Inativo</b> quando a Data da Última Compra está há mais de 6 meses; sem necessidade de marcar manualmente. <b>Atenção:</b> o status olha só a Data da Última Compra, e não o "Último contato" da lista. Por isso um cliente pode estar <b>Ativo</b> com o último contato em "Fiz cotação" ou "Agendado/Adiado" (a compra foi antes, e o contato mais recente é outro). A data é gravada por um lançamento <b>Vendi</b> vinculado ao cliente, mas também pode ter sido <b>digitada no cadastro</b> (✏️), vir de uma importação ou nascer do resultado "Pedido"</li>
             <li><b>Busca e filtros</b> — Por nome/responsável, Segmento, Status (Ativo/Inativo) e Último contato. O filtro "Último contato" segue o mesmo resultado que aparece no card do cliente: o do último lançamento do CRM (grupo "Último lançamento do CRM" na lista) ou, quando o cliente ainda não tem histórico, o do cadastro (grupo "Cadastro manual"). A data mostrada no card usa o horário de Brasília</li>
             <li><b>Adicionar / Editar / Excluir</b> — Cadastro manual pelo formulário (inclui e-mail e CEP), ou clique em Editar na lista</li>
-            <li><b>Histórico de Relacionamento (CRM)</b> — Dois atalhos na coluna Ações de cada cliente: 🕘 <b>Histórico</b> abre o módulo CRM já filtrado nos lançamentos daquele cliente (do mais recente para o mais antigo), com um aviso "Histórico de: [nome]" mostrando todo o histórico dele, sem recorte de mês. Para sair desse modo, basta abrir a aba CRM novamente pelo menu superior (ela sempre volta à visão geral) ou navegar para outro módulo. O botão "+ Novo Lançamento", usado dentro desse histórico, já abre o lançamento vinculado a esse mesmo cliente, com Empresa/Responsável/Telefone/Segmento pré-preenchidos — igual ao atalho 📝 <b>Lançar</b> da Carteira, que faz o mesmo diretamente da lista. O "Resultado do Último Contato" mostrado na lista passa a refletir automaticamente o lançamento mais recente do histórico assim que existir um, e quando esse resultado é "Vendeu" a Data da Última Compra é atualizada sozinha</li>
-            <li><b>Botão E-mail (✉️)</b> — Aparece na Carteira (e na lista do CRM, em lançamentos ligados a um cliente da Carteira) <b>só quando o cliente tem e-mail cadastrado</b>. Havendo promoção ativa, abre a mesma janela "Enviar promoção a [cliente]": escolha a promoção, toque em <b>"Baixar imagem"</b> e depois em <b>"Abrir e-mail"</b>. O app de e-mail do seu aparelho abre com assunto, "A/C [cliente]", nome da promoção, validade e a sua assinatura (nome, WhatsApp comercial, se cadastrado, e e-mail). <b>Anexe a imagem baixada</b> antes de enviar. O remetente é a conta de e-mail configurada no seu aparelho. O registro "Promo via E-mail" é gravado no histórico ao abrir o e-mail (registra a intenção de envio; o app não confirma que o e-mail saiu). O mesmo cliente pode receber a promoção por WhatsApp e por e-mail: cada canal gera o seu registro. O botão "Baixar imagem" sozinho não grava registro. A imagem que você anexa leva a marca d'água diagonal com o nome do cliente e o seu. <b>Resumo:</b> toque no ✉️, escolha a promoção, toque em Baixar imagem, depois em Abrir e-mail, anexe a imagem e envie.</li>
-            <li><b>Botão WhatsApp</b> — Abre conversa direta com o cliente a partir do telefone cadastrado e <b>registra automaticamente</b> um lançamento no histórico dele (módulo CRM), Tipo <b>Acompanhamento</b> e Resultado <b>Promo via Whats</b>, em nome do vendedor logado, com Empresa/Responsável/Telefone/Segmento do cadastro e sem Próximo Contato. <b>Havendo promoção ativa</b>, o clique abre antes a janela <b>"Enviar promoção a [cliente]"</b>: escolha a promoção (a primeira já vem marcada) e o AgoraVAP! monta a <b>imagem personalizada</b> daquele cliente — a arte original com uma <b>marca d'água diagonal</b> (nome do cliente e do vendedor) e uma faixa embaixo, "Preparada para [cliente] · Vendedor(a): [seu nome] · WhatsApp [seu WhatsApp comercial]". Toque em <b>"Baixar imagem"</b> (se não baixar, toque e segure a prévia e salve), depois em <b>"Abrir WhatsApp"</b> — a conversa já abre com o cliente e o texto pronto — "A/C [nome completo do cliente]" (se o nome estiver em branco, usa o Responsável) o nome da promoção e a validade, pois preços e itens já vão na imagem — e anexe a imagem. "Só mensagem" envia apenas a saudação, sem promoção. O nome da promoção fica gravado no campo Local do lançamento ("Promoção: ..."). Se a imagem não puder ser preparada, o envio só do texto continua funcionando; avise o Master. O registro acontece ao abrir o WhatsApp (uma vez por promoção escolhida); o botão "Baixar imagem" sozinho não registra — sem promoção ativa, no momento do clique: o WhatsApp não informa ao AgoraVAP! se a mensagem foi realmente enviada, então ele indica a <i>intenção</i> de contato. Cliques repetidos no mesmo cliente, na mesma promoção e no mesmo canal (WhatsApp ou e-mail) em até 1 minuto geram um único registro; promoções ou canais diferentes geram registros separados. O "Resultado do Último Contato" da lista passa a mostrar "Promo via Whats" até que um novo lançamento seja feito. Os botões "Enviar por WhatsApp" de Promoções e das etapas de Campanhas não registram nada, pois não têm cliente específico</li>
+            <li><b>Histórico de Relacionamento (CRM)</b> — Dois atalhos na coluna Ações de cada cliente: 🕘 <b>Histórico</b> abre o módulo CRM já filtrado nos lançamentos daquele cliente (do mais recente para o mais antigo), com um aviso "Histórico de: [nome]" mostrando todo o histórico dele, sem recorte de mês. Para sair desse modo, basta abrir a aba CRM novamente pelo menu superior (ela sempre volta à visão geral) ou navegar para outro módulo. O botão "+ Novo Lançamento", usado dentro desse histórico, já abre o lançamento vinculado a esse mesmo cliente, com Empresa/Responsável/Telefone/Segmento pré-preenchidos — igual ao atalho 📝 <b>Lançar</b> da Carteira, que faz o mesmo diretamente da lista. O "Resultado do Último Contato" mostrado na lista passa a refletir automaticamente o lançamento mais recente do histórico assim que existir um, e quando esse resultado é "Vendi" a Data da Última Compra é atualizada sozinha</li>
+            <li><b>Botão E-mail (✉️)</b> — Aparece na Carteira (e na lista do CRM, em lançamentos ligados a um cliente da Carteira) <b>só quando o cliente tem e-mail cadastrado</b>. Havendo promoção ativa, abre a mesma janela "Enviar promoção a [cliente]": escolha a promoção, toque em <b>"Baixar imagem"</b> e depois em <b>"Abrir e-mail"</b>. O app de e-mail do seu aparelho abre com assunto, "A/C [cliente]", nome da promoção, validade e a sua assinatura (nome, WhatsApp comercial, se cadastrado, e e-mail). <b>Anexe a imagem baixada</b> antes de enviar. O remetente é a conta de e-mail configurada no seu aparelho. O registro "Enviei promo (E-mail)" é gravado no histórico ao abrir o e-mail (registra a intenção de envio; o app não confirma que o e-mail saiu). O mesmo cliente pode receber a promoção por WhatsApp e por e-mail: cada canal gera o seu registro. O botão "Baixar imagem" sozinho não grava registro. A imagem que você anexa leva a marca d'água diagonal com o nome do cliente e o seu. <b>Resumo:</b> toque no ✉️, escolha a promoção, toque em Baixar imagem, depois em Abrir e-mail, anexe a imagem e envie.</li>
+            <li><b>Botão WhatsApp</b> — Abre conversa direta com o cliente a partir do telefone cadastrado e <b>registra automaticamente</b> um lançamento no histórico dele (módulo CRM), Tipo <b>Acompanhamento</b> e Resultado <b>Enviei promo (Whats)</b>, em nome do vendedor logado, com Empresa/Responsável/Telefone/Segmento do cadastro e sem Próximo Contato. <b>Havendo promoção ativa</b>, o clique abre antes a janela <b>"Enviar promoção a [cliente]"</b>: escolha a promoção (a primeira já vem marcada) e o AgoraVAP! monta a <b>imagem personalizada</b> daquele cliente — a arte original com uma <b>marca d'água diagonal</b> (nome do cliente e do vendedor) e uma faixa embaixo, "Preparada para [cliente] · Vendedor(a): [seu nome] · WhatsApp [seu WhatsApp comercial]". Toque em <b>"Baixar imagem"</b> (se não baixar, toque e segure a prévia e salve), depois em <b>"Abrir WhatsApp"</b> — a conversa já abre com o cliente e o texto pronto — "A/C [nome completo do cliente]" (se o nome estiver em branco, usa o Responsável) o nome da promoção e a validade, pois preços e itens já vão na imagem — e anexe a imagem. "Só mensagem" envia apenas a saudação, sem promoção. O nome da promoção fica gravado no campo Local do lançamento ("Promoção: ..."). Se a imagem não puder ser preparada, o envio só do texto continua funcionando; avise o Master. O registro acontece ao abrir o WhatsApp (uma vez por promoção escolhida); o botão "Baixar imagem" sozinho não registra — sem promoção ativa, no momento do clique: o WhatsApp não informa ao AgoraVAP! se a mensagem foi realmente enviada, então ele indica a <i>intenção</i> de contato. Cliques repetidos no mesmo cliente, na mesma promoção e no mesmo canal (WhatsApp ou e-mail) em até 1 minuto geram um único registro; promoções ou canais diferentes geram registros separados. O "Resultado do Último Contato" da lista passa a mostrar "Enviei promo (Whats)" até que um novo lançamento seja feito. Os botões "Enviar por WhatsApp" de Promoções e das etapas de Campanhas não registram nada, pois não têm cliente específico</li>
             <li><b>Importar Contatos</b> — Botão que abre um modal com três formas de importação em massa:
               <ul style="margin-top:6px">
                 <li><b>Agenda do celular</b> — Usa a agenda de contatos do próprio aparelho (só funciona em Chrome/Android; não disponível em iPhone/Safari)</li>
@@ -1763,20 +1772,21 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
           <p>Registro diário de acompanhamento, prospecção e follow-up de contatos comerciais, com totalização diária/mensal, um sistema de lembretes de "Próximo Contato", relatórios extensíveis e vínculo direto com a Carteira de Clientes.</p>
           <ul>
             <li><b>Data e hora em cada linha</b> — Cada lançamento da lista do CRM (e do histórico de um cliente) mostra "📅 Lançado em dd/mm/aaaa hh:mm", no horário de Brasília. É o momento em que o lançamento foi criado; editar o lançamento depois não muda essa data</li>
-            <li><b>Campos do lançamento</b> — Empresa, Responsável, Tipo (Acompanhamento, Prospecção ou Atualizar/Reativar — seleção única), Segmento (6 opções), Telefone, Local na Área de Saturação, Resultado (Agendado, Sem interesse, Não atendeu, <b>Não visitou</b> (o vendedor não conseguiu visitar o cliente), Fez Cotação, Vendeu, Ctto Inválido, Cadastro, Promo via Whats, Promo via E-mail ou Atualizado) e Próximo Contato. O resultado <b>Atualizado</b> é provisório: serve para registrar que o cliente foi conferido e atualizado a partir da lista impressa da carteira. Ao escolhê-lo, o Tipo muda sozinho para Atualizar/Reativar; ele aparece no card da Carteira e nos filtros, mas <b>não entra no gráfico</b>, não muda Ativo/Inativo e não encerra pendência. O resultado <b>Promo via Whats</b> é preenchido automaticamente quando o vendedor usa o botão WhatsApp da Carteira ou da lista do CRM (💬), e o <b>Promo via E-mail</b> quando usa o botão ✉️ — o botão 💬 do CRM também abre a janela "Enviar promoção" quando há promoção ativa — e também pode ser escolhido manualmente. Ao escolher <b>Promo via E-mail</b> em um <b>lançamento novo</b> (aberto pela Carteira, pelo CRM ou digitando o cliente), aparece o campo <b>E-mail do cliente</b> (já preenchido quando o cliente é da Carteira e tem e-mail; se for cliente avulso, digite) e, ao salvar, abre a janela "Enviar promoção": o lançamento só é registrado quando você toca em "Abrir e-mail" (se fechar a janela, nada é registrado). <b>Prospecto que ainda não está na Carteira:</b> digite o nome da empresa e o e-mail e envie normalmente — o lançamento fica <b>avulso no CRM</b> e <b>nada é cadastrado na Carteira</b>. Cadastrar na Carteira é opcional, por decisão do vendedor, caso o prospecto demonstre interesse. O e-mail digitado vale só para aquele envio e não fica guardado: ao cadastrar o cliente, digite-o de novo. Os envios avulsos anteriores não se ligam sozinhos ao cliente cadastrado depois; a partir do cadastro, digite o nome exatamente como está na Carteira para os próximos lançamentos entrarem no histórico dele. Nesses lançamentos, o campo Local mostra "Promoção: [nome]"; o Master pode filtrar por esse resultado (e ver a contagem por vendedor nos gráficos) para acompanhar quem envia promoções pelo app</li>
-            <li><b>Resultado "Cliente estocado"</b> — Novo Resultado do CRM e da Carteira: o cliente está estocado. Aparece na lista do Novo Lançamento e nos filtros de Resultado, com a cor índigo. Também existe na lista de Resultado do módulo Óleos (Royal).</li>
-            <li><b>Vínculo automático com a Carteira</b> — Se o texto digitado em Empresa bater com um cliente já cadastrado, o lançamento vincula automaticamente: aparece o aviso "🔗 Vinculado à Carteira de Clientes", e Responsável/Telefone/Segmento são preenchidos a partir do cadastro do cliente. Esse lançamento passa a contar no histórico do cliente (veja 2.7). Para registrar como lançamento avulso, fora da Carteira (por exemplo uma prospecção de empresa nova), clique em "Desvincular" no próprio aviso. Quando o Resultado é "Vendeu" e há vínculo, a Data da Última Compra do cliente é atualizada automaticamente</li>
+            <li><b>Campos do lançamento</b> — Empresa, Responsável, Tipo (Acompanhamento, Prospecção ou Atualizar/Reativar — seleção única), Segmento (6 opções), Telefone, Local na Área de Saturação, Resultado (veja "Opções de Resultado" abaixo) e Próximo Contato. O resultado <b>Atualizei dados</b> é provisório: serve para registrar que o cliente foi conferido e atualizado a partir da lista impressa da carteira. Ao escolhê-lo, o Tipo muda sozinho para Atualizar/Reativar; ele aparece no card da Carteira e nos filtros, mas <b>não entra no gráfico</b>, não muda Ativo/Inativo e não encerra pendência. O resultado <b>Enviei promo (Whats)</b> é preenchido automaticamente quando o vendedor usa o botão WhatsApp da Carteira ou da lista do CRM (💬), e o <b>Enviei promo (E-mail)</b> quando usa o botão ✉️ — o botão 💬 do CRM também abre a janela "Enviar promoção" quando há promoção ativa — e também pode ser escolhido manualmente. Ao escolher <b>Enviei promo (E-mail)</b> em um <b>lançamento novo</b> (aberto pela Carteira, pelo CRM ou digitando o cliente), aparece o campo <b>E-mail do cliente</b> (já preenchido quando o cliente é da Carteira e tem e-mail; se for cliente avulso, digite) e, ao salvar, abre a janela "Enviar promoção": o lançamento só é registrado quando você toca em "Abrir e-mail" (se fechar a janela, nada é registrado). <b>Prospecto que ainda não está na Carteira:</b> digite o nome da empresa e o e-mail e envie normalmente — o lançamento fica <b>avulso no CRM</b> e <b>nada é cadastrado na Carteira</b>. Cadastrar na Carteira é opcional, por decisão do vendedor, caso o prospecto demonstre interesse. O e-mail digitado vale só para aquele envio e não fica guardado: ao cadastrar o cliente, digite-o de novo. Os envios avulsos anteriores não se ligam sozinhos ao cliente cadastrado depois; a partir do cadastro, digite o nome exatamente como está na Carteira para os próximos lançamentos entrarem no histórico dele. Nesses lançamentos, o campo Local mostra "Promoção: [nome]"; o Master pode filtrar por esse resultado (e ver a contagem por vendedor nos gráficos) para acompanhar quem envia promoções pelo app</li>
+            <li><b>Opções de Resultado</b> — A lista é dividida em quatro grupos. <b>Avancei</b>: Agendado/Adiado, Fiz cotação, Vendi, Trouxe cadastro, Conversei, sem definição, Cliente adiou (estocado). <b>Não consegui falar</b>: Não me atendeu, Não consegui visitar. <b>Perdi ou encerrei</b>: Perdi – preço, Perdi – sem estoque, Perdi – prazo de entrega, Perdi – outro motivo, Cliente sem interesse, Contato inválido. <b>Outros</b>: Enviei promo (Whats), Enviei promo (E-mail), Atualizei dados. Os lançamentos antigos aparecem com os nomes novos (por exemplo, "Vendeu" virou "Vendi"). O "Perdi" do CRM não preenche os Motivos de Perda do módulo Lançar: continue registrando lá também. A SDR e o módulo Óleos (Royal) continuam com as listas deles</li>
+            <li><b>Vínculo automático com a Carteira</b> — Se o texto digitado em Empresa bater com um cliente já cadastrado, o lançamento vincula automaticamente: aparece o aviso "🔗 Vinculado à Carteira de Clientes", e Responsável/Telefone/Segmento são preenchidos a partir do cadastro do cliente. Esse lançamento passa a contar no histórico do cliente (veja 2.7). Para registrar como lançamento avulso, fora da Carteira (por exemplo uma prospecção de empresa nova), clique em "Desvincular" no próprio aviso. Quando o Resultado é "Vendi" e há vínculo, a Data da Última Compra do cliente é atualizada automaticamente</li>
             <li><b>Resultado obrigatório</b> — No lançamento novo, o Resultado abre em "Selecione…". Escolha o que aconteceu no contato; sem isso o app não salva</li>
-            <li><b>Próximo Contato</b> — Pode ser digitado ou escolhido num calendário; é a data usada pelo lembrete de pendências (veja abaixo)</li>
+            <li><b>Próximo Contato</b> — Pode ser digitado ou escolhido num calendário; é a data usada pelo lembrete de pendências (veja abaixo). É <b>obrigatório</b> em todos os resultados, menos: Vendi (opcional), Cliente sem interesse, Contato inválido, Enviei promo e Atualizei dados</li>
+            <li><b>Lembrete de recompra</b> — Em <b>Vendi</b>, se você informar o Próximo Contato, o cliente volta ao lembrete de pendências nessa data, marcado como "Recompra". Ao tocar nele, abre um <b>lançamento novo</b> desse cliente; a venda anterior não é alterada. Vale só para vendas lançadas a partir desta versão</li>
             <li><b>Totais e filtros</b> — Contadores "Hoje" e "Este Mês" no topo (ambos respeitam os mesmos filtros de Vendedor e Resultado aplicados na tela, para os números ficarem sempre consistentes entre si); filtros por Mês, Resultado e (Líder/Master/SuperAdmin) por Vendedor</li>
-            <li><b>Gráfico "Resultado do Mês por Vendedor"</b> — Visível para Líder/Master/SuperAdmin, mostra a distribuição de Resultados por vendedor no mês selecionado. Um seletor acima do gráfico alterna entre três visões: <b>Prospecção</b> (só lançamentos Tipo Prospecção — visão padrão ao abrir a tela), <b>Manutenção de Carteira</b> (Tipo Acompanhamento ou Atualizar/Reativar) e <b>Tudo</b> (todos os Tipos juntos). O card fica oculto quando não há nenhum lançamento no mês para a categoria selecionada. O resultado provisório <b>Atualizado</b> não é contado no gráfico</li>
+            <li><b>Gráfico "Resultado do Mês por Vendedor"</b> — Visível para Líder/Master/SuperAdmin, mostra a distribuição de Resultados por vendedor no mês selecionado. Um seletor acima do gráfico alterna entre três visões: <b>Prospecção</b> (só lançamentos Tipo Prospecção — visão padrão ao abrir a tela), <b>Manutenção de Carteira</b> (Tipo Acompanhamento ou Atualizar/Reativar) e <b>Tudo</b> (todos os Tipos juntos). O card fica oculto quando não há nenhum lançamento no mês para a categoria selecionada. O resultado provisório <b>Atualizei dados</b> não é contado no gráfico</li>
             <li><b>📊 Relatórios</b> — Botão que abre um modal com relatórios do CRM, com uma lista de tipos que cresce ao longo do tempo. Hoje com dois: <b>Ativos/Inativos</b> (período em meses configurável, padrão 3 — independente dos 6 meses fixos do status Ativo/Inativo da Carteira) e <b>Resultados por Vendedor</b> (por mês). Master e Super Admin filtram por vendedor no primeiro; Líder, Master e Super Admin no segundo. Botão "Baixar PDF" imprime o relatório aberto no momento</li>
             <li><b>Baixar PDF do mês</b> — Gera um relatório para impressão com todos os lançamentos do mês/filtros selecionados, de qualquer Tipo</li>
           </ul>
           <h4 style="margin:10px 0 4px">Pop-up de Pendências de Hoje</h4>
           <p>Todo dia, ao entrar no sistema, um pop-up de lembrete abre automaticamente logo depois do pop-up de promoções (mesmo em dias sem nenhuma promoção ativa), mostrando os lançamentos com Próximo Contato vencido ou marcado para hoje.</p>
           <ul>
-            <li><b>O que "encerra" uma pendência</b> — Um lançamento deixa de aparecer no lembrete assim que o Resultado é marcado como <b>Vendeu</b>, <b>Sem interesse</b> ou <b>Ctto Inválido</b>, mesmo que a data do Próximo Contato já tenha passado. O resultado <b>Transferido</b> (lead recebido de uma SDR) também encerra a pendência. Os demais resultados (Agendado, Não atendeu, Não visitou, Fez Cotação, Cadastro, Promo via Whats) continuam gerando lembrete até serem atualizados — mas só quando há Próximo Contato preenchido; os lançamentos automáticos de "Promo via Whats" nascem sem data e, por isso, não geram lembrete a menos que você edite o lançamento e informe uma data</li>
+            <li><b>O que "encerra" uma pendência</b> — Um lançamento deixa de aparecer no lembrete assim que o Resultado é marcado como <b>Vendi</b> (sem data de recompra), <b>Cliente sem interesse</b> ou <b>Contato inválido</b>, mesmo que a data do Próximo Contato já tenha passado. O resultado <b>Transferido</b> (lead recebido de uma SDR) também encerra a pendência. Os demais resultados (inclusive os de Perdi) continuam gerando lembrete até serem atualizados — mas só quando há Próximo Contato preenchido; os lançamentos automáticos de "Enviei promo (Whats)" nascem sem data e, por isso, não geram lembrete a menos que você edite o lançamento e informe uma data</li>
             <li><b>Sem pendências</b> — Quando não há nada vencido, aparece a frase "Não há pendências agendadas para hoje" por 5 segundos, e o pop-up fecha sozinho</li>
             <li><b>Com pendências</b> — A lista fica até 10 itens visíveis por vez, com rolagem para ver o restante; clicar num item abre o lançamento direto para edição; fecha pelo "✕" no canto superior direito</li>
             <li><b>Visão Líder/Master</b> — Além da própria lista de pendências (mesmo comportamento acima), uma linha extra no rodapé do pop-up mostra "Hoje o time tem X pendências agendadas", somando a empresa toda</li>
@@ -2631,17 +2641,6 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
       <div class="field"><label>Resultado</label>
         <select id="prosp-resultado" style="width:100%">
           <option value="">Selecione…</option>
-          <option value="Agendado">Agendado</option>
-          <option value="Sem interesse">Sem interesse</option>
-          <option value="Não atendeu">Não atendeu</option>
-          <option value="Fez Cotação">Fez Cotação</option>
-          <option value="Vendeu">Vendeu</option>
-          <option value="Ctto Inválido">Ctto Inválido</option>
-          <option value="Cadastro">Cadastro</option>
-          <option value="Cliente estocado">Cliente estocado</option>
-          <option value="Promo via Whats">Promo via Whats</option>
-          <option value="Promo via E-mail">Promo via E-mail</option>
-          <option value="Atualizado">Atualizado</option>
         </select>
       </div>
     </div>
@@ -2669,7 +2668,7 @@ body.vap-sdr .vap-so-gestao{display:none!important} /* recursos de gestão/venda
       <div style="font-size:.74rem;color:#0369A1">O cliente entra na Carteira do vendedor já com o histórico dos seus contatos. Depois de salvar não é possível editar — correções ficam com o Líder.</div>
     </div>
     <div class="fgrid fg1" id="prosp-proximo-wrap">
-      <div class="field"><label>Próximo Contato</label>
+      <div class="field"><label id="lbl-prosp-proximo">Próximo Contato</label>
         <div style="position:relative">
           <input type="date" id="prosp-proximo" style="width:100%"/>
           <div id="prosp-proximo-fmt" style="position:absolute;left:11px;right:32px;top:1.5px;bottom:1.5px;display:flex;align-items:center;font-size:.88rem;color:var(--dark);background:var(--bg);pointer-events:none;border-radius:5px 0 0 5px"></div>
@@ -8602,13 +8601,38 @@ function _selSeg(id, v){
   if(v && !Array.from(sel.options).some(o=>o.value===v)){ const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); }
   sel.value = v || '';
 }
-const PROSP_RESULTADOS = ['Agendado','Sem interesse','Não atendeu','Não visitou','Fez Cotação','Vendeu','Ctto Inválido','Cadastro','Cliente estocado','Promo via Whats','Promo via E-mail','Transferido'];
+const PROSP_RESULTADOS = ['Agendado','Sem interesse','Não atendeu','Não visitou','Fez Cotação','Vendeu','Ctto Inválido','Cadastro','Cliente estocado','Conversei','Perdi preço','Perdi estoque','Perdi prazo','Perdi outro','Promo via Whats','Promo via E-mail','Transferido'];
 // O que o vendedor pode escolher ao lançar ("Transferido" só nasce da transferência da SDR)
 // "Atualizado" = resultado provisório (atualização da carteira por lista impressa): fica só aqui, de propósito FORA de PROSP_RESULTADOS, para não entrar no gráfico
-const PROSP_RESULTADOS_VENDEDOR = ['Agendado','Sem interesse','Não atendeu','Não visitou','Fez Cotação','Vendeu','Ctto Inválido','Cadastro','Cliente estocado','Promo via Whats','Promo via E-mail','Atualizado'];
+const PROSP_RESULTADOS_VENDEDOR = ['Agendado','Sem interesse','Não atendeu','Não visitou','Fez Cotação','Vendeu','Ctto Inválido','Cadastro','Cliente estocado','Conversei','Perdi preço','Perdi estoque','Perdi prazo','Perdi outro','Promo via Whats','Promo via E-mail','Atualizado'];
 // O que a SDR pode escolher (ordem do fluxo: segue, qualifica/transfere, ou encerra)
 const PROSP_RESULTADOS_SDR = ['Agendado','Não atendeu','Aguardando','Transferido','Não qualificado','Sem interesse','Sem potencial','Ctto Inválido'];
-const PROSP_CORES = {'Cliente estocado':'#6366F1','Agendado':'#3B82F6','Sem interesse':'#9CA3AF','Não atendeu':'#F59E0B','Não visitou':'#F97316','Fez Cotação':'#8B5CF6','Vendeu':'#22C55E','Ctto Inválido':'#EF4444','Cadastro':'#0D9488','Promo via Whats':'#EC4899','Promo via E-mail':'#6366F1','Transferido':'#38BDF8','Atualizado':'#92400E','Não qualificado':'#64748B','Sem potencial':'#6B7280','Aguardando':'#A16207'};
+const PROSP_CORES = {'Conversei':'#0EA5A4','Perdi preço':'#B91C1C','Perdi estoque':'#9F1239','Perdi prazo':'#7F1D1D','Perdi outro':'#78716C','Cliente estocado':'#6366F1','Agendado':'#3B82F6','Sem interesse':'#9CA3AF','Não atendeu':'#F59E0B','Não visitou':'#F97316','Fez Cotação':'#8B5CF6','Vendeu':'#22C55E','Ctto Inválido':'#EF4444','Cadastro':'#0D9488','Promo via Whats':'#EC4899','Promo via E-mail':'#6366F1','Transferido':'#38BDF8','Atualizado':'#92400E','Não qualificado':'#64748B','Sem potencial':'#6B7280','Aguardando':'#A16207'};
+// Nome mostrado na tela (29/12/2026). O valor GRAVADO continua o antigo ('Vendeu', 'Fez Cotação'…): histórico, gráficos, Carteira e funil da SDR não mudam.
+const PROSP_ROTULOS = {'Agendado':'Agendado/Adiado', 'Fez Cotação':'Fiz cotação', 'Vendeu':'Vendi', 'Cadastro':'Trouxe cadastro', 'Conversei':'Conversei, sem definição', 'Cliente estocado':'Cliente adiou (estocado)', 'Não atendeu':'Não me atendeu', 'Não visitou':'Não consegui visitar', 'Perdi preço':'Perdi – preço', 'Perdi estoque':'Perdi – sem estoque', 'Perdi prazo':'Perdi – prazo de entrega', 'Perdi outro':'Perdi – outro motivo', 'Sem interesse':'Cliente sem interesse', 'Ctto Inválido':'Contato inválido', 'Promo via Whats':'Enviei promo (Whats)', 'Promo via E-mail':'Enviei promo (E-mail)', 'Atualizado':'Atualizei dados'};
+const PROSP_GRUPOS = [
+  ['Avancei', ['Agendado','Fez Cotação','Vendeu','Cadastro','Conversei','Cliente estocado']],
+  ['Não consegui falar', ['Não atendeu','Não visitou']],
+  ['Perdi ou encerrei', ['Perdi preço','Perdi estoque','Perdi prazo','Perdi outro','Sem interesse','Ctto Inválido']],
+  ['Outros', ['Promo via Whats','Promo via E-mail','Atualizado']]
+];
+// Resultados que exigem a data de retorno (Próximo Contato)
+const PROSP_COM_RETORNO = ['Agendado','Fez Cotação','Cadastro','Conversei','Cliente estocado','Não atendeu','Não visitou','Perdi preço','Perdi estoque','Perdi prazo','Perdi outro'];
+function vapResLbl(r){ return (cp?.role==='sdr' ? '' : PROSP_ROTULOS[r]) || r || ''; } // a SDR mantém os nomes dela
+function vapResOpcoes(extra){
+  return PROSP_GRUPOS.map(([g,rs])=>`<optgroup label="${g}">${rs.map(r=>`<option value="${r}">${vapResLbl(r)}</option>`).join('')}</optgroup>`).join('') + (extra||'');
+}
+// Lista do modal (vendedor, Líder, Master) + marca de obrigatório no Próximo Contato
+function vapResMontarSelect(){
+  const sel = $('prosp-resultado'); if(!sel || cp?.role==='sdr') return;
+  sel.innerHTML = '<option value="">Selecione…</option>' + vapResOpcoes(); sel.value = '';
+}
+function vapResMarcarRetorno(){
+  const l = $('lbl-prosp-proximo'); if(!l) return;
+  const r = $('prosp-resultado')?.value || '';
+  l.textContent = cp?.role==='sdr' ? 'Próximo Contato' : PROSP_COM_RETORNO.includes(r) ? 'Próximo Contato * (data do retorno)' : r==='Vendeu' ? 'Próximo Contato (opcional: lembrar da recompra)' : 'Próximo Contato';
+}
+let _prospPendOrigem = ''; // venda cuja recompra está sendo tratada pelo pop-up de pendências
 const PROSP_TIPOS = ['Acompanhamento','Prospecção','Atualizar/Reativar'];
 // Resultados que "encerram" um lançamento — deixam de contar como pendência mesmo com Próximo Contato vencido
 const PROSP_RESULTADOS_FINAIS = ['Vendeu','Sem interesse','Ctto Inválido','Transferido','Não qualificado','Sem potencial'];
@@ -8663,6 +8687,10 @@ async function vapProspSalvar(){
   const clienteId = $('prosp-cliente-id')?.value || '';
   if(!empresa){ toast('Informe a empresa.'); return; }
   if(!resultado){ toast('Escolha o Resultado: o que aconteceu neste contato?'); $('prosp-resultado').focus(); return; }
+  const _ant = id ? _prospLista.find(x=>x.id===id) : null;
+  if(PROSP_COM_RETORNO.includes(resultado) && !proximoContato && !(_ant && _ant.resultado===resultado && !_ant.proximoContato)){
+    toast('Informe o Próximo Contato: quando você vai retornar a este cliente?'); $('prosp-proximo').focus(); return;
+  }
   // Lançamento NOVO com Resultado "Promo via E-mail": não grava aqui. Abre a janela de envio (igual ao botão ✉️);
   // o registro é gravado uma única vez, ao tocar em "Abrir e-mail" (com o nome da promoção). Cancelando, nada é registrado.
   if(!id && resultado==='Promo via E-mail'){
@@ -8676,7 +8704,8 @@ async function vapProspSalvar(){
   }
   const payload = {
     companyId: CID, uid: cu.uid, vendedorNome: cp?.name || cu?.displayName || '—',
-    empresa, responsavel, tipo, segmento, telefone, localSaturacao: local, resultado, proximoContato, clienteId
+    empresa, responsavel, tipo, segmento, telefone, localSaturacao: local, resultado, proximoContato, clienteId,
+    recompra: resultado==='Vendeu' && !!proximoContato && (!id || !!_ant?.recompra || proximoContato>=tod())  // venda com data = lembrete de recompra
   };
   // Cliente que veio de uma SDR: as linhas do vendedor ficam ligadas a ela (ela enxerga só o resultado, para medir a conversão e o retorno)
   if(clienteId){
@@ -8696,6 +8725,7 @@ async function vapProspSalvar(){
       payload.criadoEm = new Date().toISOString();
       await addDoc(collection(db,'prospeccoes'), payload);
       _msgOk = 'Lançamento registrado!';
+      if(_prospPendOrigem){ try{ await updateDoc(doc(db,'prospeccoes',_prospPendOrigem), { recompra:false }); }catch(e){ console.warn('[CRM] recompra:', e); } }
     }
     // Vinculado a um cliente da Carteira + resultado "Vendeu": atualiza a Data da
     // última compra do cliente, para o status Ativo/Inativo continuar refletindo a realidade.
@@ -9977,8 +10007,7 @@ function vapAplicarPerfilSdrUI(isSdr){
   if(ss){ if(!ss.dataset.orig) ss.dataset.orig = ss.innerHTML; ss.innerHTML = isSdr ? PROSP_SEGMENTOS_SDR.map(x=>`<option value="${x}">${x}</option>`).join('') : ss.dataset.orig; }
   const fs = $('prosp-filtro-resultado');
   if(fs){
-    const lista = isSdr ? PROSP_RESULTADOS_SDR : PROSP_RESULTADOS;
-    fs.innerHTML = '<option value="">Todos os resultados</option>' + lista.map(r=>`<option value="${r}">${r}</option>`).join('');
+    fs.innerHTML = '<option value="">Todos os resultados</option>' + (isSdr ? PROSP_RESULTADOS_SDR.map(r=>`<option value="${r}">${r}</option>`).join('') : vapResOpcoes('<option value="Transferido">Transferido (SDR)</option>'));
   }
 }
 window.vapAplicarPerfilSdrUI = vapAplicarPerfilSdrUI;
@@ -10049,7 +10078,7 @@ function vapSdrConfigurarModal(){
   if(sdr){ vapSdrAtualizarContexto(); }
   else {
     const sel = $('prosp-resultado');
-    if(sel){ sel.innerHTML = '<option value="">Selecione…</option>' + PROSP_RESULTADOS_VENDEDOR.map(r=>`<option value="${r}">${r}</option>`).join(''); sel.value = ''; }
+    if(sel) vapResMontarSelect();
   }
 }
 window.vapSdrConfigurarModal = vapSdrConfigurarModal;
@@ -10300,7 +10329,7 @@ function vapSdrRetornoVendedor(clienteId){
   if(ls.some(x=>x.resultado==='Vendeu')) return 'Vendeu';
   return ls.slice().sort((a,b)=>(b.criadoEm||'').localeCompare(a.criadoEm||''))[0].resultado;
 }
-const _sdrGrupoRet = r => r==='Vendeu' ? 'Vendeu' : r==='Cadastro' ? 'Cadastro' : r==='Fez Cotação' ? 'Cotação' : r==='Agendado' ? 'Agendado'
+const _sdrGrupoRet = r => r==='Vendeu' ? 'Vendeu' : r==='Cadastro' ? 'Cadastro' : (r==='Fez Cotação' || /^Perdi /.test(r||'')) ? 'Cotação' : r==='Agendado' ? 'Agendado'
   : (r==='Sem interesse' || r==='Ctto Inválido') ? 'Sem interesse/inválido' : 'Em contato';
 const _SDR_COR_GRUPO = {'Vendeu':'#22C55E','Cadastro':'#0D9488','Cotação':'#8B5CF6','Agendado':'#3B82F6','Em contato':'#F59E0B','Sem interesse/inválido':'#9CA3AF','Sem retorno':'#E53E3E'};
 // Funil cônico (SVG): faixas empilhadas que estreitam; largura proporcional ao primeiro item, com mínimo para o número caber; setas com a taxa de passagem
@@ -10882,6 +10911,8 @@ function vapProspLimparForm(){
   $('btn-prosp-save').textContent='Salvar Lançamento';
   vapSdrConfigurarModal(); // rótulos/campos/resultados conforme o perfil (SDR x demais)
   vapProspAtualizarEmailCampo();
+  _prospPendOrigem = '';
+  vapResMarcarRetorno();
 }
 window.vapProspLimparForm = vapProspLimparForm;
 
@@ -10924,7 +10955,7 @@ function vapProspEditar(id){
   $('prosp-id').value=p.id; $('prosp-empresa').value=p.empresa||''; $('prosp-responsavel').value=p.responsavel||'';
   $('prosp-cliente-id').value = p.clienteId || '';
   _selSeg('prosp-segmento', p.segmento||PROSP_SEGMENTOS[0]); $('prosp-telefone').value=p.telefone||'';
-  $('prosp-local').value=p.localSaturacao||''; vapProspGarantirOpcaoResultado(p.resultado); $('prosp-resultado').value=p.resultado||'';
+  $('prosp-local').value=p.localSaturacao||''; vapResMontarSelect(); vapProspGarantirOpcaoResultado(p.resultado); $('prosp-resultado').value=p.resultado||''; _prospPendOrigem=''; vapResMarcarRetorno();
   $('prosp-proximo').value=p.proximoContato||'';
   atualizarProspProximoFmt();
   vapProspAtualizarVinculoInfo();
@@ -11103,7 +11134,7 @@ function vapProspRenderLista(){
         ${p.proximoContato?`<div style="font-size:.75rem;color:var(--gray)">Próximo contato: ${cartISOtoBR(p.proximoContato)}</div>`:''}
         ${p.resumoSdr?`<div style="font-size:.75rem;color:#0369A1">${String(p.resumoSdr).replace(/</g,'&lt;')}</div>`:''}
       </div>
-      <span class="badge" style="background:${PROSP_CORES[p.resultado]||'#999'}22;color:${PROSP_CORES[p.resultado]||'#666'}">${p.resultado||'—'}</span>
+      <span class="badge" style="background:${PROSP_CORES[p.resultado]||'#999'}22;color:${PROSP_CORES[p.resultado]||'#666'}">${vapResLbl(p.resultado)||'—'}</span>
       <div style="display:flex;gap:6px">
         ${p.telefone?`<button class="btn-sec" onclick="vapAbrirWppProsp('${p.id}')" title="WhatsApp">💬</button>`:''}
         ${(cp?.role!=='sdr' && (_cartClientes.find(x=>x.id===p.clienteId)||{}).email)?`<button class="btn-sec" onclick="vapAbrirEmailProsp('${p.id}')" title="E-mail">✉️</button>`:''}
@@ -11159,7 +11190,7 @@ function vapProspRenderGrafico(){
   });
   const labels = Object.keys(porVendedor);
   const datasets = PROSP_RESULTADOS.map(r=>({
-    label: r, backgroundColor: PROSP_CORES[r],
+    label: vapResLbl(r), backgroundColor: PROSP_CORES[r],
     data: labels.map(v=>porVendedor[v][r]||0)
   }));
   if(_prospChart) _prospChart.destroy();
@@ -11182,7 +11213,7 @@ function vapProspBaixarPDF(){
   const linhas = lista.map(p=>`
     <tr>
       <td>${p.empresa||''}</td><td>${p.responsavel||''}</td><td>${p.tipo||''}</td><td>${p.segmento||''}</td>
-      <td>${p.telefone||''}</td><td>${p.localSaturacao||''}</td><td>${p.resultado||''}</td>
+      <td>${p.telefone||''}</td><td>${p.localSaturacao||''}</td><td>${vapResLbl(p.resultado)}</td>
       <td>${cartISOtoBR(p.proximoContato||'')}</td>
       <td>${p.vendedorNome||prospNomeVendedor(p.uid)}</td>
     </tr>`).join('');
@@ -11217,7 +11248,7 @@ function vapInitProspeccaoUI(){
   $('btn-prosp-pdf') && ($('btn-prosp-pdf').onclick = vapProspBaixarPDF);
   $('btn-prosp-pendencias') && ($('btn-prosp-pendencias').onclick = () => vapAbrirPopupCRM(false));
   $('prosp-filtro-resultado') && ($('prosp-filtro-resultado').onchange = vapProspRenderTudo);
-  $('prosp-resultado') && ($('prosp-resultado').onchange = () => { vapSdrToggleTransf(); vapProspAtualizarEmailCampo(); if($('prosp-resultado').value==='Atualizado') vapProspSelecionarTipo('Atualizar/Reativar'); });
+  $('prosp-resultado') && ($('prosp-resultado').onchange = () => { vapResMarcarRetorno(); vapSdrToggleTransf(); vapProspAtualizarEmailCampo(); if($('prosp-resultado').value==='Atualizado') vapProspSelecionarTipo('Atualizar/Reativar'); });
   $('prosp-email') && ($('prosp-email').oninput = () => { $('prosp-email').dataset.auto = ''; });
   $('prosp-proximo') && ($('prosp-proximo').onchange = () => atualizarProspProximoFmt());
   $('prosp-telefone') && ($('prosp-telefone').oninput = () => cartMaskTelefone($('prosp-telefone')));
@@ -11247,6 +11278,10 @@ window.vapInitProspeccaoUI = vapInitProspeccaoUI;
 // (Vendeu / Sem interesse / Ctto Inválido — ver PROSP_RESULTADOS_FINAIS)
 function vapProspEhPendencia(p){
   if(!p.proximoContato) return false;
+  if(p.resultado==='Vendeu'){ // recompra: só vendas novas com data; some quando há conversa mais recente com o cliente
+    if(!p.recompra || p.proximoContato > tod()) return false;
+    return !(p.clienteId && _prospLista.some(x=>x.clienteId===p.clienteId && (x.criadoEm||'')>(p.criadoEm||'') && !['Promo via Whats','Promo via E-mail','Atualizado'].includes(x.resultado)));
+  }
   if(PROSP_RESULTADOS_FINAIS.includes(p.resultado)) return false;
   return p.proximoContato <= tod(); // comparação de string ISO (YYYY-MM-DD) é segura
 }
@@ -11269,7 +11304,7 @@ function _crmPopupItemHtml(p){
     ">
       <div style="min-width:0">
         <div style="font-weight:600;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.empresa||'—'}</div>
-        <div style="font-size:.72rem;color:var(--gray)">${p.responsavel||'—'}${p.tipo?' · '+p.tipo:''}</div>
+        <div style="font-size:.72rem;color:var(--gray)">${p.responsavel||'—'}${p.resultado==='Vendeu'?' · Recompra':p.tipo?' · '+p.tipo:''}</div>
       </div>
       <div style="font-size:.75rem;color:#C53030;font-weight:600;white-space:nowrap">${cartISOtoBR(p.proximoContato)}</div>
     </div>`;
@@ -11279,7 +11314,19 @@ function vapCrmPendenciaClicar(id){
   vapFecharPopupCRM();
   const pp = _prospLista.find(x=>x.id===id);
   if(cp?.role==='sdr' && pp) vapSdrNovoContato(pp.leadId); // SDR não edita: abre o próximo contato do lead
+  else if(pp?.resultado==='Vendeu') vapProspNovoRecompra(pp); // não edita a venda: abre um lançamento novo
   else vapProspEditar(id);
+}
+function vapProspNovoRecompra(p){
+  const c = p.clienteId ? _cartClientes.find(x=>x.id===p.clienteId) : null;
+  if(c) vapProspNovoParaCliente(c);
+  else {
+    vapProspAbrirNovo();
+    $('prosp-empresa').value = p.empresa||''; $('prosp-responsavel').value = p.responsavel||''; $('prosp-telefone').value = p.telefone||'';
+    if(p.segmento) _selSeg('prosp-segmento', p.segmento);
+    vapProspSelecionarTipo('Acompanhamento');
+  }
+  _prospPendOrigem = p.id;
 }
 window.vapCrmPendenciaClicar = vapCrmPendenciaClicar;
 
@@ -11442,7 +11489,7 @@ function vapRelHtmlResultadosVendedor(){
     porVend[nome][p.resultado] = (porVend[nome][p.resultado]||0) + 1;
   });
   const vendedores = Object.keys(porVend).sort();
-  const head = PROSP_RESULTADOS.map(r=>`<th>${r}</th>`).join('');
+  const head = PROSP_RESULTADOS.map(r=>`<th>${vapResLbl(r)}</th>`).join('');
   const linhas = vendedores.map(nome=>{
     const row = PROSP_RESULTADOS.map(r=>`<td>${porVend[nome][r]||0}</td>`).join('');
     const total = PROSP_RESULTADOS.reduce((s,r)=>s+(porVend[nome][r]||0), 0);
@@ -11514,7 +11561,10 @@ function renderCarteiraLista(){
     if(fVend && c.uid !== fVend) return false;
     if(fStatus && cartStatus(c) !== fStatus) return false;
     return true;
-  }).sort((a,b) => (a.nome||'').localeCompare(b.nome||''));
+  });
+  const _cmp = (a,b) => (a||'').trim().localeCompare((b||'').trim(), 'pt-BR', {sensitivity:'base'});
+  if($('cart-ordem')?.value==='cidade') lista.sort((a,b) => (!(a.cidade||'').trim() - !(b.cidade||'').trim()) || _cmp(a.cidade,b.cidade) || _cmp(a.bairro,b.bairro) || _cmp(a.nome,b.nome)); // sem cidade: no fim
+  else lista.sort((a,b) => _cmp(a.nome,b.nome));
 
   const ativos = lista.filter(c=>cartStatus(c)==='ativo').length;
   const resumo = $('cart-resumo');
@@ -11550,7 +11600,7 @@ function renderCarteiraLista(){
         <td title="${_cartEscHtml(c.telefone||'')}"><span>${c.telefone||'—'}</span>${c.email?`<br><span style="font-size:.7rem;color:var(--gray)">${_cartEscHtml(c.email)}</span>`:''}</td>
         <td>${c.segmento||'—'}</td>
         <td>${[c.cidade,c.bairro].filter(Boolean).join(' / ')||'—'}${c.cep?`<br><span style="font-size:.7rem;color:var(--gray)">CEP ${_cartFmtCep(c.cep)}</span>`:''}</td>
-        <td><span class="badge ${resultBadgeClass}" ${rcStyle}>${rc||'—'}</span>${rcData?`<br><span style="font-size:.7rem;color:var(--gray)">${fD(rcData)}</span>`:''}</td>
+        <td><span class="badge ${resultBadgeClass}" ${rcStyle}>${(ultHist?vapResLbl(rc):rc)||'—'}</span>${rcData?`<br><span style="font-size:.7rem;color:var(--gray)">${fD(rcData)}</span>`:''}</td>
         <td>${stBadge}</td>
         ${mostraVend?`<td style="font-size:.75rem">${cartNomeVendedor(c.uid)}</td>`:''}
         <td class="cart-acoes"><div class="act">
@@ -11584,7 +11634,7 @@ function renderCarteiraLista(){
   wrap.querySelectorAll('.bx-del').forEach(b=>b.onclick=()=>excluirCarteiraCliente(b.dataset.id));
 }
 window.renderCarteiraLista = renderCarteiraLista;
-['cart-busca','cart-filtro-segmento','cart-filtro-status','cart-filtro-resultado','cart-filtro-vendedor'].forEach(id=>{
+['cart-busca','cart-filtro-segmento','cart-filtro-status','cart-filtro-resultado','cart-filtro-vendedor','cart-ordem'].forEach(id=>{
   const el = $(id); if(!el) return;
   el.addEventListener(el.tagName==='SELECT' ? 'change' : 'input', renderCarteiraLista);
 });
